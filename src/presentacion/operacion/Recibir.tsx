@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { nuevoId } from '../../aplicacion/id'
@@ -83,6 +83,12 @@ export function Recibir() {
       </div>
       <div className="max-w-sm space-y-4">
         <Aviso>{error}</Aviso>
+        {ocupado && (
+          <div role="status" className="flex items-center gap-3 rounded-lg bg-trigo-claro p-4 font-bold">
+            <LoaderCircle className="size-6 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+            Pedido leído. Buscándolo…
+          </div>
+        )}
         {cambios ? (
           <>
             <h2 className="text-lg font-extrabold">
@@ -127,7 +133,8 @@ export function Recibir() {
             </Boton>
           </>
         ) : (
-          <>
+          // Se esconde mientras busca, para que no se vuelva a escanear.
+          <div className={ocupado ? 'hidden' : 'space-y-4'}>
           <Escaner
             alLeer={(datos) => {
               if (hayOtro) setRecibido(datos)
@@ -163,7 +170,7 @@ export function Recibir() {
               Recibir
             </Boton>
           </form>
-          </>
+          </div>
         )}
       </div>
     </>
