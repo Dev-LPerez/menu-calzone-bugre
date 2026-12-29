@@ -1,7 +1,7 @@
 import { totalLinea } from './comanda'
 import { agruparCostos, costoLinea } from './costos'
 import type { Comanda, Menu, RegistroCosto } from './modelo'
-import { DIAS_SEMANA, diaSemana, horaDelDia } from './tiempo'
+import { DIAS_SEMANA, diaSemana, fechaIso, horaDelDia } from './tiempo'
 
 export interface Grupo {
   id: string
@@ -29,6 +29,8 @@ export interface Reporte {
   porMesera: Grupo[]
   porHora: Grupo[]
   porDia: Grupo[]
+  /** Una entrada por cada fecha con ventas; el id es la fecha ISO. */
+  porFecha: Grupo[]
   ventasConCosto: number
   ganancia: number
   /** Lo vendido sin costo registrado; queda fuera de la ganancia. */
@@ -81,6 +83,7 @@ export function generarReporte(
   const meseras = new Map<string, Grupo>()
   const porHora = Array.from({ length: 24 }, (_, h) => vacio(String(h), `${h}:00`))
   const porDia = DIAS_SEMANA.map((d, i) => vacio(String(i), d))
+  const fechas = new Map<string, Grupo>()
   const sinCosto = new Set<string>()
   let ventas = 0
   let ventasConCosto = 0
@@ -95,6 +98,8 @@ export function generarReporte(
     sumar(obtener(meseras, c.meseraId, () => vacio(c.meseraId, c.mesera)), c.total, 1)
     sumar(porHora[horaDelDia(c.fin)]!, c.total, 1)
     sumar(porDia[diaSemana(c.fin)]!, c.total, 1)
+    const fecha = fechaIso(c.fin)
+    sumar(obtener(fechas, fecha, () => vacio(fecha, fecha)), c.total, 1)
 
     for (const l of c.lineas) {
       const vendido = totalLinea(l)
@@ -137,6 +142,7 @@ export function generarReporte(
     porMesera: porVentas(meseras),
     porHora,
     porDia,
+    porFecha: [...fechas.values()].sort((a, b) => a.id.localeCompare(b.id)),
     ventasConCosto,
     ganancia,
     sinCosto: [...sinCosto],

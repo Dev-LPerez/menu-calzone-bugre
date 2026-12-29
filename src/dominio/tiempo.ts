@@ -55,3 +55,33 @@ export const rangoDe = (periodo: Periodo, ahora: Date): Rango => {
     return { desde: new Date(inicio(hoy).getTime() - diaSemana(ahora) * DIA), hasta: manana }
   return { desde: inicio(`${hoy.slice(0, 8)}01`), hasta: manana }
 }
+
+/** El mismo tramo del período anterior, hasta la misma hora, para comparar parejo. */
+export const rangoAnterior = (periodo: Periodo, ahora: Date): Rango => {
+  const { desde } = rangoDe(periodo, ahora)
+  const transcurrido = ahora.getTime() - desde.getTime()
+  const inicioPrevio =
+    periodo === 'mes'
+      ? rangoDe('mes', new Date(desde.getTime() - DIA)).desde
+      : new Date(desde.getTime() - (periodo === 'dia' ? 1 : 7) * DIA)
+  // Un mes corto no se pasa al siguiente.
+  const hasta = Math.min(inicioPrevio.getTime() + transcurrido, desde.getTime())
+  return { desde: inicioPrevio, hasta: new Date(hasta) }
+}
+
+/** Cada fecha ISO del rango, en orden. */
+export const fechasDe = ({ desde, hasta }: Rango) => {
+  const fechas: string[] = []
+  for (let t = desde.getTime(); t < hasta.getTime() && fechas.length < 400; t += DIA)
+    fechas.push(fechaIso(new Date(t)))
+  return fechas
+}
+
+const diaCorto = new Intl.DateTimeFormat('es-CO', { ...zona, weekday: 'short', day: 'numeric' })
+const diaMes = new Intl.DateTimeFormat('es-CO', { ...zona, day: 'numeric', month: 'short' })
+/** "lun 28" dentro de una semana; "28 dic" en tramos largos, donde "mar" parecería marzo. */
+export const nombreFecha = (iso: string, conMes = false) =>
+  (conMes ? diaMes : diaCorto)
+    .format(inicio(iso))
+    .replace(/[.,]/g, '')
+    .replace(' de ', ' ')

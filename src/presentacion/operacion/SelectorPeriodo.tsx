@@ -42,5 +42,5 @@ export function usePeriodo() {
       )}
     </div>
   )
-  return { rango, selector }
+  return { rango, selector, opcion }
 }

@@ -1,10 +1,19 @@
-import { ChartNoAxesColumn, RefreshCw, TriangleAlert } from 'lucide-react'
+import { ChartNoAxesColumn, RefreshCw, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { consultarReporte } from '../../aplicacion/reportes'
-import { dinero } from '../../dominio/formato'
+import { dinero, plural } from '../../dominio/formato'
 import { margen, type Grupo, type Reporte } from '../../dominio/reportes'
+import {
+  fechasDe,
+  nombreFecha,
+  rangoAnterior,
+  type Periodo,
+  type Rango,
+} from '../../dominio/tiempo'
 import { Barras } from '../componentes/Barras'
+import { Columnas } from '../componentes/Columnas'
+import { Rodante } from '../componentes/Rodante'
 import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
 import { Pestanas } from './Pestanas'
@@ -15,6 +24,19 @@ const COMANDAS: [string, string] = ['comanda', 'comandas']
 const VENDIDOS: [string, string] = ['vendido', 'vendidos']
 const VENDIDAS: [string, string] = ['vendida', 'vendidas']
 
+const VENDIO: Record<Periodo | 'fechas', string> = {
+  dia: 'Hoy vendió',
+  semana: 'Esta semana vendió',
+  mes: 'Este mes vendió',
+  fechas: 'En esas fechas vendió',
+}
+const ANTES: Record<Periodo, string> = {
+  dia: 'ayer a esta hora',
+  semana: 'la semana pasada a esta altura',
+  mes: 'el mes pasado a esta altura',
+}
+const VISTAS = { resumen: 'Resumen', platos: 'Platos', equipo: 'Equipo y pagos' }
+
 const porcentaje = (m: number | null) => (m === null ? 'Sin costo' : `${Math.round(m * 100)} %`)
 
 /** Quita las horas sin ventas antes de la primera y después de la última. */
@@ -24,12 +46,31 @@ const recortar = (grupos: Grupo[]) => {
   return primera < 0 ? [] : grupos.slice(primera, ultima + 1)
 }
 
+/** "7 p. m." */
+const enHoras = (g: Grupo) => {
+  const h = Number(g.id)
+  return { ...g, nombre: `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}` }
+}
+
+/** Todas las fechas del rango, también las que no vendieron. */
+const enFechas = (r: Reporte, rango: Rango) => {
+  const fechas = fechasDe(rango)
+  return fechas.map((id) => ({
+    id,
+    ventas: 0,
+    cantidad: 0,
+    ...r.porFecha.find((g) => g.id === id),
+    nombre: nombreFecha(id, fechas.length > 7),
+  }))
+}
+
 export function Reportes() {
   const { menu } = useDatos()
   const { comandas, costos } = useServicios()
-  const { rango, selector } = usePeriodo()
-  const [reporte, setReporte] = useState<Reporte | null>(null)
+  const { rango, selector, opcion } = usePeriodo()
+  const [datos, setDatos] = useState<{ reporte: Reporte; antes: number | null } | null>(null)
   const [error, setError] = useState(false)
+  const [vista, setVista] = useState<keyof typeof VISTAS>('resumen')
   const consulta = useRef(0)
   // Se lee a pedido: un cambio del menú no debe repetir la consulta.
   const menuActual = useRef(menu)
@@ -37,18 +78,24 @@ export function Reportes() {
 
   const cargar = useCallback(async () => {
     const mia = ++consulta.current
-    setReporte(null)
+    setDatos(null)
     setError(false)
     try {
-      const r = await consultarReporte(comandas, costos, menuActual.current, rango)
-      if (mia === consulta.current) setReporte(r)
+      const previo = opcion === 'fechas' ? null : rangoAnterior(opcion, new Date())
+      const [reporte, anteriores] = await Promise.all([
+        consultarReporte(comandas, costos, menuActual.current, rango),
+        previo ? comandas.cerradasEntre(previo.desde, previo.hasta) : null,
+      ])
+      const antes = anteriores?.reduce((s, c) => s + c.total, 0) ?? null
+      if (mia === consulta.current) setDatos({ reporte, antes })
     } catch (e) {
       console.error(e)
       if (mia === consulta.current) setError(true)
     }
-  }, [comandas, costos, rango])
+  }, [comandas, costos, rango, opcion])
   useEffect(() => void cargar(), [cargar])
 
+  const r = datos?.reporte
   return (
     <>
       <Encabezado titulo="Reportes">
@@ -63,64 +110,194 @@ export function Reportes() {
           </Boton>
         </div>
       )}
-      {!reporte && !error && <Cargando />}
-      {reporte?.comandas === 0 && (
-        <Vacio icono={ChartNoAxesColumn} titulo="No hay ventas en estas fechas">
-          Aparecerán aquí al cobrar las comandas.
-        </Vacio>
+      {!r && !error && <Cargando />}
+      {r && (
+        <div className="max-w-3xl">
+          <Respuesta r={r} antes={datos.antes} periodo={opcion} />
+          {r.comandas === 0 ? (
+            <Vacio icono={ChartNoAxesColumn} titulo="No hay ventas en estas fechas">
+              Aparecerán aquí al cobrar las comandas.
+            </Vacio>
+          ) : (
+            <>
+              <Pestanas opciones={VISTAS} elegida={vista} alElegir={setVista} />
+              {vista === 'resumen' && <Resumen r={r} rango={rango} />}
+              {vista === 'platos' && <Platos r={r} />}
+              {vista === 'equipo' && <Equipo r={r} />}
+            </>
+          )}
+        </div>
       )}
-      {reporte && reporte.comandas > 0 && <Resultado r={reporte} />}
     </>
   )
 }
 
-function Resultado({ r }: { r: Reporte }) {
+/** Lo primero que se quiere saber: cuánto, y si es más o menos que antes. */
+function Respuesta({
+  r,
+  antes,
+  periodo,
+}: {
+  r: Reporte
+  antes: number | null
+  periodo: Periodo | 'fechas'
+}) {
+  const cambio = antes === null ? 0 : r.ventas - antes
+  const Flecha = cambio < 0 ? TrendingDown : TrendingUp
+  return (
+    <section aria-label="Resumen" className="mb-6">
+      <p className="text-lg font-bold">{VENDIO[periodo]}</p>
+      <p>
+        <Rodante valor={r.ventas} className="text-6xl font-extrabold tracking-tight" />
+      </p>
+      {antes !== null && periodo !== 'fechas' && (
+        <p
+          className={`mt-1 flex items-center gap-2 font-extrabold ${cambio < 0 ? 'text-tomate' : cambio > 0 ? 'text-hoja' : 'text-corteza'}`}
+        >
+          {cambio !== 0 && <Flecha className="size-5 shrink-0" aria-hidden />}
+          {cambio === 0
+            ? `Lo mismo que ${ANTES[periodo]}`
+            : `${dinero(Math.abs(cambio))} ${cambio > 0 ? 'más' : 'menos'} que ${ANTES[periodo]}`}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function Resumen({ r, rango }: { r: Reporte; rango: Rango }) {
+  const unDia = fechasDe(rango).length === 1
+  const masPedido = r.productos[0]
+  const masGana = [...r.productos].sort((a, b) => b.ganancia - a.ganancia)[0]
+  const sinVender = r.productos.filter((p) => p.cantidad === 0)
+  return (
+    <div className="space-y-8">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-linea py-4 sm:grid-cols-4">
+        <Dato nombre="Comandas" valor={String(r.comandas)} />
+        <Dato nombre="Ticket promedio" valor={dinero(r.ticket)} />
+        <Dato nombre="Ganancia" valor={r.ventasConCosto ? dinero(r.ganancia) : 'Sin costos'} />
+        <Dato nombre="Margen" valor={porcentaje(margen(r))} />
+      </dl>
+      {r.sinCosto.length > 0 && (
+        <div className="flex gap-3 rounded-lg bg-trigo-claro p-4">
+          <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <div>
+            <p className="font-bold">
+              {dinero(r.ventas - r.ventasConCosto)} en ventas no tienen costo registrado
+            </p>
+            <p>
+              No se incluyen en la ganancia ni en el margen: {r.sinCosto.join(', ')}.{' '}
+              <Link to="/operacion/costos" className="font-bold underline">
+                Registrar costos
+              </Link>
+            </p>
+          </div>
+        </div>
+      )}
+      <Columnas
+        titulo="Cuándo se vendió"
+        grupos={unDia ? recortar(r.porHora).map(enHoras) : enFechas(r, rango)}
+      />
+      <section>
+        <h2 className="text-lg font-extrabold">Para decidir</h2>
+        <ul className="mt-2 divide-y divide-linea border-y border-linea">
+          {!!masPedido?.cantidad && (
+            <Hallazgo
+              que="Lo que más piden"
+              cual={masPedido.nombre}
+              dato={plural(masPedido.cantidad, ...VENDIDOS)}
+            />
+          )}
+          {!!masGana && masGana.ganancia > 0 && (
+            <Hallazgo
+              que="Lo que más plata deja"
+              cual={masGana.nombre}
+              dato={`${dinero(masGana.ganancia)} de ganancia`}
+            />
+          )}
+          {sinVender.length > 0 && (
+            <Hallazgo
+              que="Sin vender en estas fechas"
+              cual={plural(sinVender.length, 'plato', 'platos')}
+              dato={sinVender
+                .slice(0, 3)
+                .map((p) => p.nombre)
+                .concat(sinVender.length > 3 ? ['y otros'] : [])
+                .join(', ')}
+            />
+          )}
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+function Hallazgo({ que, cual, dato }: { que: string; cual: string; dato: string }) {
+  return (
+    <li className="py-3">
+      <p className="text-sm text-corteza">{que}</p>
+      <p className="text-xl font-extrabold">{cual}</p>
+      <p className="tabular-nums">{dato}</p>
+    </li>
+  )
+}
+
+const ORDENES = { mas: 'Más vendidos', menos: 'Menos vendidos', ganancia: 'Más ganancia' }
+
+const TITULOS = {
+  mas: 'Productos más vendidos',
+  menos: 'Productos menos vendidos',
+  ganancia: 'Lo que más plata deja',
+}
+
+function Platos({ r }: { r: Reporte }) {
+  const [orden, setOrden] = useState<keyof typeof ORDENES>('mas')
+  const lista = {
+    mas: () => r.productos,
+    menos: () => [...r.productos].reverse(),
+    ganancia: () =>
+      r.productos
+        .filter((p) => p.ganancia > 0)
+        .sort((a, b) => b.ganancia - a.ganancia)
+        .map((p) => ({ ...p, ventas: p.ganancia })),
+  }[orden]()
   return (
     <div className="space-y-10">
-      <section aria-label="Resumen">
-        <p className="font-bold">Ventas</p>
-        <p className="text-5xl font-extrabold tracking-tight tabular-nums">{dinero(r.ventas)}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-linea py-4 sm:grid-cols-4">
-          <Dato nombre="Comandas" valor={String(r.comandas)} />
-          <Dato nombre="Ticket promedio" valor={dinero(r.ticket)} />
-          <Dato
-            nombre="Ganancia"
-            valor={r.ventasConCosto ? dinero(r.ganancia) : 'Sin costos'}
-          />
-          <Dato nombre="Margen" valor={porcentaje(margen(r))} />
-        </dl>
-        {r.sinCosto.length > 0 && (
-          <div className="mt-4 flex gap-3 rounded-lg bg-trigo-claro p-4">
-            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-            <div>
-              <p className="font-bold">
-                {dinero(r.ventas - r.ventasConCosto)} en ventas no tienen costo registrado
-              </p>
-              <p>
-                No se incluyen en la ganancia ni en el margen: {r.sinCosto.join(', ')}.{' '}
-                <Link to="/operacion/costos" className="font-bold underline">
-                  Registrar costos
-                </Link>
-              </p>
-            </div>
-          </div>
-        )}
-      </section>
-      <div className="grid gap-10 md:grid-cols-2">
-        <MasYMenos titulo="Productos" grupos={r.productos} unidad={VENDIDOS} />
-        <MasYMenos titulo="Adiciones" grupos={r.adiciones} unidad={VENDIDAS} />
-        <Barras titulo="Medio de pago" grupos={r.porMedio} unidad={COMANDAS} />
-        <Barras titulo="Categorías" grupos={r.porCategoria} unidad={VENDIDOS} />
-        <Barras titulo="Meseras" grupos={r.porMesera} unidad={COMANDAS} nota="Quien tomó el pedido" />
-        <Barras titulo="Día de la semana" grupos={r.porDia} unidad={COMANDAS} />
+      <div>
+        <Pestanas opciones={ORDENES} elegida={orden} alElegir={setOrden} />
         <Barras
-          titulo="Hora"
-          grupos={recortar(r.porHora)}
-          unidad={COMANDAS}
-          nota="Hora en que se cobró"
+          titulo={
+            TITULOS[orden]
+          }
+          nota={orden === 'ganancia' ? 'Ganancia, ya restado el costo' : undefined}
+          grupos={lista.slice(0, PRIMEROS)}
+          unidad={VENDIDOS}
+          medida={orden === 'ganancia' ? 'ventas' : 'cantidad'}
         />
       </div>
       <Ganancias r={r} />
+      <Barras
+        titulo="Adiciones más vendidas"
+        grupos={r.adiciones.slice(0, PRIMEROS)}
+        unidad={VENDIDAS}
+        medida="cantidad"
+      />
+      <Barras titulo="Categorías" grupos={r.porCategoria} unidad={VENDIDOS} />
+    </div>
+  )
+}
+
+function Equipo({ r }: { r: Reporte }) {
+  return (
+    <div className="space-y-10">
+      <Barras titulo="Medio de pago" grupos={r.porMedio} unidad={COMANDAS} />
+      <Barras titulo="Meseras" grupos={r.porMesera} unidad={COMANDAS} nota="Quien tomó el pedido" />
+      <Barras titulo="Día de la semana" grupos={r.porDia} unidad={COMANDAS} />
+      <Barras
+        titulo="Hora"
+        grupos={recortar(r.porHora).map(enHoras)}
+        unidad={COMANDAS}
+        nota="Hora en que se cobró"
+      />
     </div>
   )
 }
@@ -130,38 +307,6 @@ function Dato({ nombre, valor }: { nombre: string; valor: string }) {
     <div>
       <dt className="text-sm text-corteza">{nombre}</dt>
       <dd className="text-xl font-extrabold tabular-nums">{valor}</dd>
-    </div>
-  )
-}
-
-function MasYMenos({
-  titulo,
-  grupos,
-  unidad,
-}: {
-  titulo: string
-  grupos: Grupo[]
-  unidad: [string, string]
-}) {
-  const [orden, setOrden] = useState<'mas' | 'menos'>('mas')
-  const lista = (orden === 'mas' ? grupos : [...grupos].reverse()).slice(0, PRIMEROS)
-  return (
-    <div>
-      <Barras
-        titulo={`${titulo} ${orden === 'mas' ? 'más' : 'menos'} ${unidad[1]}`}
-        grupos={lista}
-        unidad={unidad}
-        medida="cantidad"
-      />
-      {grupos.length > 1 && (
-        <div className="mt-4 -mb-5">
-          <Pestanas
-            opciones={{ mas: 'Más', menos: 'Menos' }}
-            elegida={orden}
-            alElegir={setOrden}
-          />
-        </div>
-      )}
     </div>
   )
 }
