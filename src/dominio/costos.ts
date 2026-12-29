@@ -15,9 +15,14 @@ export const agruparCostos = (registros: RegistroCosto[]): Costos => {
   return grupos
 }
 
-/** Costo que regía en esa fecha, o null si no se había registrado (RNF10). */
-export const costoEn = (costos: Costos, clave: string, fecha: Date): number | null =>
-  costos.get(clave)?.findLast((r) => r.desde <= fecha)?.valor ?? null
+/**
+ * Costo que regía en esa fecha (RNF10). Lo vendido antes de registrar el primer costo usa
+ * ese primero; null si nunca se ha registrado.
+ */
+export const costoEn = (costos: Costos, clave: string, fecha: Date): number | null => {
+  const registros = costos.get(clave)
+  return (registros?.findLast((r) => r.desde <= fecha) ?? registros?.[0])?.valor ?? null
+}
 
 export const costoActual = (costos: Costos, clave: string): number | null =>
   costos.get(clave)?.at(-1)?.valor ?? null

@@ -114,7 +114,7 @@ El objetivo es que repetir una acción, por un doble toque o una mala conexión,
 | RNF07 | Los botones se bloquean mientras se procesa una acción. |
 | RNF08 | Una comanda cerrada no se puede modificar ni volver a cerrar. |
 | RNF09 | El número consecutivo se asigna en una transacción y no se repite. |
-| RNF10 | Cada comanda conserva los precios del momento y su ganancia se calcula con el costo vigente al crearla, aunque los precios o costos cambien después. |
+| RNF10 | Cada comanda conserva los precios del momento y su ganancia se calcula con el costo vigente al crearla, aunque los precios o costos cambien después. Si entonces no había costo registrado, usa el primero que se registre. |
 
 ### Seguridad
 

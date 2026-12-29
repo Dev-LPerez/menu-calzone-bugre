@@ -223,6 +223,25 @@ describe('reporte', () => {
     expect(r.sinCosto).toEqual(['Uno', 'Adición Por categoría'])
   })
 
+  test('un costo registrado después de la venta la cubre', () => {
+    const r = generarReporte(
+      [comanda('a', [grande])],
+      [{ clave: claveTamano('p2', 'gr'), valor: 5_000, desde: despues }],
+      menu,
+    )
+    expect(r.sinCosto).toEqual([])
+    expect(r.ganancia).toBe(10_000)
+  })
+
+  test('cada tamaño cuenta como un producto distinto', () => {
+    const r = generarReporte([comanda('a', [grande])], [], menu)
+    expect(r.productos.map((p) => [p.nombre, p.cantidad])).toEqual([
+      ['Dos (Grande)', 1],
+      ['Uno', 0],
+      ['Dos (Pequeño)', 0],
+    ])
+  })
+
   test('ignora anuladas y abiertas, y agrupa el resto', () => {
     const r = generarReporte(
       [
@@ -244,7 +263,8 @@ describe('reporte', () => {
     expect(r.porDia[0]!.ventas).toBe(39_000)
     expect(r.productos.map((p) => [p.id, p.cantidad])).toEqual([
       ['p1', 2],
-      ['p2', 1],
+      ['p2:gr', 1],
+      ['p2:ch', 0],
     ])
     expect(r.adiciones.find((a) => a.id === 'otra')!.cantidad).toBe(0)
   })
