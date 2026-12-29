@@ -56,4 +56,4 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - "Recomendado de la casa": el administrador marca productos para destacarlos.
 - Descuento por producto: el administrador pone el precio y un descuento, y el cliente lo ve como "descuento". El uso que se le dé queda a criterio del administrador (decidido).
 - Administrador: mejorar la experiencia de los reportes.
-- Al construir estas ideas, validar todo con la skill `taste-skill`.
+- Todas estas ideas se desarrollan usando la skill `taste-skill` (para diseñar y revisar el resultado, no solo para revisarlo al final).
