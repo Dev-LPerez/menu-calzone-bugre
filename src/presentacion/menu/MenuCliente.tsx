@@ -10,6 +10,8 @@ import { useLectura } from '../contexto'
 import { useConexion, useObservado } from '../ganchos'
 import { conMovimiento, useAnimacion } from './animacion'
 import { Detalle } from './Detalle'
+import { BarraPedido, MiPedido } from './MiPedido'
+import { useMiPedido } from './estadoPedido'
 
 /** Cada categoría cambia de ambiente: masa, horno y corteza. */
 const TONOS = ['tono-crema', 'tono-cacao', 'tono-trigo']
@@ -25,6 +27,8 @@ export function MenuCliente() {
   const [abierto, setAbierto] = useState<{ id: string; origen: DOMRect } | null>(null)
   const producto = menu?.productos.find((p) => p.id === abierto?.id)
   const nombre = negocio.dato?.nombre
+  const [verPedido, setVerPedido] = useState(false)
+  const conPedido = useMiPedido((s) => s.elecciones.length > 0)
 
   useEffect(() => {
     if (nombre) document.title = nombre
@@ -51,8 +55,12 @@ export function MenuCliente() {
           {secciones.length > 0 && (
             <Carta secciones={secciones} alAbrir={(id, origen) => setAbierto({ id, origen })} />
           )}
+          {/* Deja sitio para que la barra no tape el último producto. */}
+          {conPedido && <div className="relative z-10 h-24 bg-cacao-hondo" />}
+          {menu && <BarraPedido menu={menu} alAbrir={() => setVerPedido(true)} />}
         </>
       )}
+      {menu && verPedido && <MiPedido menu={menu} alCerrar={() => setVerPedido(false)} />}
       {menu && abierto && producto && (
         <Detalle
           key={producto.id}

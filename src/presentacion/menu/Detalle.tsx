@@ -1,11 +1,14 @@
 import { Check, X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
+import { NOTA_MAXIMA } from '../../dominio/lista'
 import { adicionesDe, precioElegido } from '../../dominio/menu'
 import type { Menu, Producto } from '../../dominio/modelo'
+import { Cantidad } from '../componentes/Cantidad'
 import { Foto } from '../componentes/Foto'
 import { BotonIcono } from '../componentes/ui'
 import { conMovimiento, useAnimacion } from './animacion'
+import { useMiPedido } from './estadoPedido'
 import { Precio } from './Precio'
 
 const OPCION =
@@ -37,6 +40,9 @@ export function Detalle({
   const idTitulo = useId()
   const [tamanoId, setTamanoId] = useState(p.tamanos[0]?.id ?? null)
   const [elegidas, setElegidas] = useState<string[]>([])
+  const [cantidad, setCantidad] = useState(1)
+  const [nota, setNota] = useState('')
+  const agregar = useMiPedido((s) => s.agregar)
   const adiciones = adicionesDe(p, menu)
   const total = precioElegido(p, tamanoId, adiciones, elegidas)
 
@@ -180,18 +186,43 @@ export function Detalle({
               ))}
             </fieldset>
           )}
+          {!p.agotado && (
+            <label data-parte className="block">
+              <span className="mb-2 block text-lg font-extrabold">Nota</span>
+              <input
+                className="entrada"
+                maxLength={NOTA_MAXIMA}
+                placeholder="Sin cebolla"
+                value={nota}
+                onChange={(e) => setNota(e.target.value)}
+              />
+            </label>
+          )}
         </div>
 
         <div className="border-t border-linea px-6 py-4">
           {p.agotado ? (
             <p className="text-center text-lg font-extrabold text-tomate">Agotado por ahora</p>
           ) : (
-            <div className="flex items-end justify-between gap-4">
-              <p className="leading-tight">
-                <span className="block font-extrabold">Le sale en</span>
-                <span className="text-sm text-corteza">Pídalo a su mesera</span>
-              </p>
-              <Precio valor={total} className="text-4xl font-extrabold" />
+            <div className="flex items-center gap-3">
+              <Cantidad valor={cantidad} minimo={1} alCambiar={setCantidad} />
+              <button
+                type="button"
+                onClick={() => {
+                  agregar({
+                    productoId: p.id,
+                    tamanoId,
+                    adiciones: elegidas,
+                    cantidad,
+                    nota: nota.trim(),
+                  })
+                  cerrar()
+                }}
+                className="flex min-h-14 flex-1 items-center justify-between gap-3 rounded-full bg-cacao px-5 font-extrabold text-crema transition-transform active:scale-[0.97]"
+              >
+                <span>Agregar</span>
+                <Precio valor={total * cantidad} className="text-2xl text-trigo" />
+              </button>
             </div>
           )}
         </div>
