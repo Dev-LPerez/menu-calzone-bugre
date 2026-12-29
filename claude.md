@@ -3,7 +3,7 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 ## Forma de trabajo
 
 - Avanza por etapas, pero haz todo de corrido. Lleva el registro de las etapas trabajadas en `docs/etapas.md`.
-- Commits con Conventional Commits, en español y sin coautor.
+- Commits con Conventional Commits, en español y sin coautor. Pequeños y trazables: un cambio lógico por commit.
 
 ## Diseño
 
@@ -36,4 +36,3 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - El primer administrador se crea con un comando que recibe usuario y contraseña, sin guardarlos en archivos.
 - El panel genera el QR con la URL del menú.
 - Dejar un script para pasar el menú del emulador al Firebase real.
-- Por aprobar: `lucide-react`, `qrcode.react` y las fuentes Lobster Two y Nunito. Si se aprueban, agregarlos a `docs/stack.md`.
