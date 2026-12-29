@@ -10,8 +10,15 @@ services:
       VITE_FIREBASE_API_KEY: demo-key
       VITE_FIREBASE_PROJECT_ID: demo-calzone
       VITE_POLLING: "true"
+      # "movil" sirve la aplicación compilada, para probarla desde celulares.
+      MODO: "${MODO:-desarrollo}"
       FIRESTORE_EMULATOR_HOST: firebase:8080
       FIREBASE_AUTH_EMULATOR_HOST: firebase:9099
+    # El servidor de desarrollo recarga la página al volver de la cámara; el compilado no.
+    command: >
+      sh -c 'if [ "$$MODO" = movil ]; then
+      npm run build && npx vite preview --host --port 5173 --strictPort --outDir dist;
+      else npm run dev; fi'
     volumes:
       - .:/app
       - /app/node_modules

@@ -50,6 +50,19 @@ docker compose exec app npm run build       # tipos y versión de producción
 docker compose up --build -V -d             # después de cambiar dependencias
 ```
 
+## Probar desde celulares
+
+El servidor de desarrollo recarga la página cuando el celular vuelve de la cámara. Para probar
+con celulares (en la misma red wifi) use la versión compilada:
+
+```sh
+MODO=movil IP_PUERTOS=0.0.0.0 docker compose up -d
+```
+
+Entre por `http://IP-DEL-COMPUTADOR:5173`. Después de cambiar código, repita el comando con
+`--force-recreate` para volver a compilar. En PowerShell las variables van antes:
+`$env:MODO='movil'; $env:IP_PUERTOS='0.0.0.0'; docker compose up -d`.
+
 ## Publicar
 
 Hacen falta una cuenta de Firebase y una de Netlify, ambas en su plan gratuito.

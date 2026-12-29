@@ -48,3 +48,4 @@
 
 - "Escanear QR" en Recibir pedido: cámara en vivo con `https`; sin él, foto del QR.
 - Verificado sobre la versión compilada: cámara simulada (abre la comanda y se apaga después), foto por `http` desde la IP de la red, permiso negado, 38 pruebas y 51 casos de uso. Falta probar con la cámara de un celular real y en Netlify.
+- Corrección (probado en celular por el dueño del proyecto): al volver de la cámara, el servidor de desarrollo recargaba la página y la foto se perdía. Se añadió `MODO=movil` para servir la app compilada y un aviso mientras se lee la foto o si la página se recarga.
