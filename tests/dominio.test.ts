@@ -5,10 +5,9 @@ import { fechasDe, rangoAnterior } from '../src/dominio/tiempo'
 import {
   agregarEleccion,
   codificarLista,
-  datosDeEnlace,
   descifrarLista,
   descontar,
-  enlaceDePedido,
+  esPedido,
 } from '../src/dominio/lista'
 import { describe, expect, test } from 'vitest'
 import { agregarLinea, armarLinea, noDisponibles, totalComanda } from '../src/dominio/comanda'
@@ -83,16 +82,20 @@ describe('pedido del cliente', () => {
     expect(elecciones).toEqual([eleccion])
   })
   test('descarta lo que no está en el menú y lo cuenta', () => {
-    const texto = `noexis...1.~${codificarLista([{ ...eleccion, adiciones: ['fantasma'] }])}~basura`
+    const { items } = JSON.parse(codificarLista([{ ...eleccion, adiciones: ['fantasma'] }]))
+    const texto = JSON.stringify({ items: [['noexis', '', [], 1, ''], ...items, 'basura'] })
     const { elecciones, perdidas } = descifrarLista(texto, menu, () => 'a')
     expect(elecciones).toHaveLength(1)
     expect(elecciones[0]!.adiciones).toEqual([])
     expect(perdidas).toBe(3)
   })
-  test('el QR se reconoce desde cualquier dirección y un QR ajeno no', () => {
-    const enlace = enlaceDePedido('https://menu.example', 'abc.1')
-    expect(datosDeEnlace(enlace)).toBe('abc.1')
-    expect(datosDeEnlace('https://menu.example/')).toBeNull()
+  test('el QR lleva solo datos y un QR ajeno no se acepta', () => {
+    const texto = codificarLista([eleccion], 'abcdefghij0123456789')
+    expect(texto).not.toContain('operacion')
+    expect(esPedido(texto)).toBe(true)
+    expect(esPedido('https://menu.example/')).toBe(false)
+    expect(esPedido('null')).toBe(false)
+    expect(descifrarLista(texto, menu, () => 'a').pedidoId).toBe('abcdefghij0123456789')
   })
   test('lo repetido suma cantidad', () => {
     const lista = agregarEleccion([eleccion], { ...eleccion, id: 'b', cantidad: 1 })

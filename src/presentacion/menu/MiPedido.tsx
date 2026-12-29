@@ -5,7 +5,6 @@ import { contarProductos, resumenLinea, totalComanda, totalLinea } from '../../d
 import { dinero, plural } from '../../dominio/formato'
 import {
   codificarLista,
-  enlaceDePedido,
   lineaDeEleccion,
   vencida,
   type Eleccion,
@@ -265,7 +264,7 @@ function ParaLaMesera({ lineas }: { lineas: Linea[] }) {
     <div className="space-y-5 py-3">
       <div className="flex flex-col items-center gap-3 text-center">
         <QRCodeSVG
-          value={enlaceDePedido(window.location.origin, datos)}
+          value={datos}
           size={232}
           marginSize={2}
           title="Código QR con su pedido"

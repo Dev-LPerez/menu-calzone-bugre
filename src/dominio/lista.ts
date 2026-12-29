@@ -64,41 +64,44 @@ export function lineaDeEleccion(e: Eleccion, menu: Menu): Linea | null {
   return armarLinea(e.id, producto, menu, e)
 }
 
-// El texto va dentro de un QR: los identificadores se acortan para que se pueda leer.
+// Va dentro de un QR y de un código: un JSON corto, con los identificadores recortados.
+// No lleva ninguna dirección: solo lo entiende la pantalla de recibir pedidos.
 const corto = (id: Id) => id.slice(0, 6)
 const buscar = <T extends { id: Id }>(lista: T[], ref: string) => {
   const hallados = lista.filter((x) => corto(x.id) === ref)
   return hallados.length === 1 ? hallados[0]! : null
 }
-const escapar = (t: string) => encodeURIComponent(t).replaceAll('.', '%2E').replaceAll('~', '%7E')
-
-const MARCA = '/operacion/recibir#p='
-
-/** La dirección que va en el QR del cliente. */
-export const enlaceDePedido = (origen: string, datos: string) => `${origen}${MARCA}${datos}`
-
-/** El pedido que trae esa dirección, venga del sitio que venga; null si es otro QR. */
-export const datosDeEnlace = (texto: string) => {
-  const inicio = texto.indexOf(MARCA)
-  return inicio < 0 ? null : texto.slice(inicio + MARCA.length)
-}
-
 /** Identificador de un pedido: el mismo que genera `nuevoId`. */
 const PEDIDO = /^[a-z0-9]{20}$/
 
+/** Producto, tamaño, adiciones, cantidad y nota. */
+type Item = [string, string, string[], number, string]
+
 export const codificarLista = (lista: Eleccion[], pedidoId = '') =>
-  (pedidoId ? `${pedidoId}!` : '') +
-  lista
-    .map((e) =>
-      [
+  JSON.stringify({
+    pedido: pedidoId,
+    items: lista.map(
+      (e): Item => [
         corto(e.productoId),
         e.tamanoId ? corto(e.tamanoId) : '',
-        e.adiciones.map(corto).join('-'),
+        e.adiciones.map(corto),
         e.cantidad,
-        escapar(e.nota),
-      ].join('.'),
-    )
-    .join('~')
+        e.nota,
+      ],
+    ),
+  })
+
+/** El contenido del texto si tiene forma de pedido; null si es otra cosa. */
+function abrirPedido(texto: string) {
+  try {
+    const d = JSON.parse(texto) as { pedido?: unknown; items?: unknown } | null
+    return d && Array.isArray(d.items) ? { pedido: d.pedido, items: d.items as unknown[] } : null
+  } catch {
+    return null
+  }
+}
+
+export const esPedido = (texto: string) => abrirPedido(texto) !== null
 
 /**
  * Lee un texto que viene de fuera: solo entra lo que coincide con el menú actual.
@@ -107,40 +110,39 @@ export const codificarLista = (lista: Eleccion[], pedidoId = '') =>
 export function descifrarLista(texto: string, menu: Menu, nuevoId: () => Id) {
   const elecciones: Eleccion[] = []
   let perdidas = 0
-  const corte = texto.indexOf('!')
-  const inicio = corte >= 0 && PEDIDO.test(texto.slice(0, corte)) ? corte + 1 : 0
-  const pedidoId = inicio ? texto.slice(0, corte) : null
-  for (const parte of texto.slice(inicio).split('~').slice(0, ELECCIONES_MAXIMAS)) {
-    const [ref = '', tamano = '', adiciones = '', cantidad = '', nota = ''] = parte.split('.')
-    const producto = buscar(menu.productos, ref)
-    const tamanoId = producto && tamano ? (buscar(producto.tamanos, tamano)?.id ?? null) : null
-    const n = Number(cantidad)
-    if (!producto || (producto.tamanos.length && !tamanoId) || !Number.isInteger(n) || n < 1) {
+  const datos = abrirPedido(texto)
+  const pedidoId =
+    typeof datos?.pedido === 'string' && PEDIDO.test(datos.pedido) ? datos.pedido : null
+  for (const item of datos?.items.slice(0, ELECCIONES_MAXIMAS) ?? []) {
+    const [ref, tamano, adiciones, n, nota] = Array.isArray(item) ? (item as unknown[]) : []
+    const producto = typeof ref === 'string' ? buscar(menu.productos, ref) : null
+    const tamanoId =
+      producto && typeof tamano === 'string' && tamano
+        ? (buscar(producto.tamanos, tamano)?.id ?? null)
+        : null
+    if (
+      !producto ||
+      (producto.tamanos.length && !tamanoId) ||
+      typeof n !== 'number' ||
+      !Number.isInteger(n) ||
+      n < 1
+    ) {
       perdidas++
       continue
     }
     const disponibles = adicionesDe(producto, menu)
-    const elegidas = adiciones
-      .split('-')
-      .filter(Boolean)
-      .flatMap((r) => {
-        const a = buscar(disponibles, r)
-        if (!a) perdidas++
-        return a ? [a.id] : []
-      })
-    let limpia = ''
-    try {
-      limpia = decodeURIComponent(nota).slice(0, NOTA_MAXIMA)
-    } catch {
-      // Una nota ilegible no impide recibir el pedido.
-    }
+    const elegidas = (Array.isArray(adiciones) ? adiciones : []).flatMap((r) => {
+      const a = typeof r === 'string' ? buscar(disponibles, r) : null
+      if (!a) perdidas++
+      return a ? [a.id] : []
+    })
     elecciones.push({
       id: nuevoId(),
       productoId: producto.id,
       tamanoId,
       adiciones: elegidas,
       cantidad: Math.min(n, 99),
-      nota: limpia,
+      nota: typeof nota === 'string' ? nota.slice(0, NOTA_MAXIMA) : '',
     })
   }
   return { elecciones, perdidas, pedidoId }

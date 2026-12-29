@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
 import { nuevoId } from '../../aplicacion/id'
 import { ubicarPedido } from '../../aplicacion/recibir'
 import { agregarLinea } from '../../dominio/comanda'
@@ -21,13 +21,11 @@ export function Recibir() {
   const usuario = useUsuario()
   const { menu } = useDatos()
   const { listas, comandas } = useServicios()
-  const { hash } = useLocation()
   const ir = useNavigate()
   const { ejecutar, ocupado, error } = useAccion()
   const [codigo, setCodigo] = useState('')
-  const [recibido, setRecibido] = useState<string | null>(() =>
-    hash.startsWith('#p=') ? hash.slice(3) : null,
-  )
+  // Un pedido leído que espera porque hay otro a medias.
+  const [recibido, setRecibido] = useState<string | null>(null)
   const borrador = useBorrador((s) => s.pedido)
   const hayOtro = !!borrador && borrador.numero === null && borrador.lineas.length > 0
 
@@ -67,11 +65,6 @@ export function Recibir() {
     if (cobradas) avisar('Solo lo que falta por cobrar')
     void ir('/operacion/comanda/nueva', { replace: true, state: { revisar: true, perdidas } })
   }
-
-  // Lo que llega por QR se abre solo, salvo que haya otro pedido a medias.
-  useEffect(() => {
-    if (recibido !== null && !hayOtro) void ejecutar(() => abrir(recibido))
-  }, [])
 
   if (!puede(usuario, 'comandas')) return <Navigate to="/operacion" replace />
 

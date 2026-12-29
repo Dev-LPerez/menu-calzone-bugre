@@ -1,6 +1,6 @@
 import { Camera, ScanQrCode } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { datosDeEnlace } from '../../dominio/lista'
+import { esPedido } from '../../dominio/lista'
 import { Aviso, Boton, Cargando } from '../componentes/ui'
 import { useServicios } from '../contexto'
 
@@ -29,10 +29,9 @@ export function Escaner({ alLeer }: { alLeer: (datos: string) => void }) {
   const { lectorQr } = useServicios()
 
   const recibir = (texto: string) => {
-    const datos = datosDeEnlace(texto)
-    if (datos === null) return setAviso(OTRO_QR)
+    if (!esPedido(texto)) return setAviso(OTRO_QR)
     setAbierto(false)
-    alLeer(datos)
+    alLeer(texto)
   }
 
   const leerFoto = async (archivo: File) => {
