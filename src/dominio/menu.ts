@@ -1,0 +1,48 @@
+import type { AdicionGeneral, Categoria, Id, Menu, Opcion, Producto } from './modelo'
+
+export const aplicaA = (a: AdicionGeneral, p: Pick<Producto, 'id' | 'categoriaId'>) =>
+  a.categorias.includes(p.categoriaId) || a.productos.includes(p.id)
+
+/** Primero las específicas del producto y luego las generales que le aplican. */
+export const adicionesDe = (p: Producto, menu: Menu): Opcion[] => [
+  ...p.adiciones,
+  ...menu.adiciones
+    .filter((a) => aplicaA(a, p))
+    .map(({ id, nombre, precio }) => ({ id, nombre, precio })),
+]
+
+export const precioDesde = (p: Producto) =>
+  p.tamanos.length ? Math.min(...p.tamanos.map((t) => t.precio)) : p.precio
+
+export interface Seccion {
+  categoria: Categoria
+  productos: Producto[]
+}
+
+export const seccionesDe = (menu: Menu, productos = menu.productos): Seccion[] =>
+  menu.categorias
+    .map((categoria) => ({
+      categoria,
+      productos: productos.filter((p) => p.categoriaId === categoria.id),
+    }))
+    .filter((s) => s.productos.length > 0)
+
+const simplificar = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+export const buscarProductos = (menu: Menu, texto: string) => {
+  const buscado = simplificar(texto.trim())
+  return buscado ? menu.productos.filter((p) => simplificar(p.nombre).includes(buscado)) : menu.productos
+}
+
+export const mover = (lista: Categoria[], id: Id, paso: -1 | 1): Categoria[] => {
+  const copia = [...lista]
+  const i = copia.findIndex((c) => c.id === id)
+  const j = i + paso
+  if (i < 0 || j < 0 || j >= copia.length) return lista
+  ;[copia[i], copia[j]] = [copia[j]!, copia[i]!]
+  return copia.map((c, orden) => ({ ...c, orden }))
+}
