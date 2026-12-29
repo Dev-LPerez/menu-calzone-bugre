@@ -13,6 +13,7 @@ import { useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { Pestanas } from './Pestanas'
 import { usePeriodo } from './SelectorPeriodo'
+import { useUsuario } from './sesion'
 
 const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', mixto: 'Combinado' }
 const ESTADOS = { cerrada: 'Cerradas', anulada: 'Anuladas' }
@@ -85,6 +86,7 @@ export function Historial() {
 
 function Fila({ comanda: c }: { comanda: Comanda }) {
   const [comprobante, setComprobante] = useState(false)
+  const esAdmin = useUsuario().rol === 'admin'
   return (
     <li>
       <details className="group">
@@ -122,7 +124,7 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
               {dinero(partes(c).transferencia)}
             </p>
           )}
-          {c.tieneComprobante && (
+          {c.tieneComprobante && esAdmin && (
             <Boton variante="secundario" icono={ReceiptText} onClick={() => setComprobante(true)}>
               Ver comprobante
             </Boton>

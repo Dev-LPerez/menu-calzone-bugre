@@ -96,7 +96,8 @@ test('la anulación guarda quién, cuándo y por qué, y la ve el administrador'
   })
   expect(comandas[0]!.fin).toBeInstanceOf(Date)
   expect(await repos.jefe.cerradasEntre(...RANGO)).toEqual([])
-  await assertFails(repos.ana.historial('anulada', ...RANGO))
+  // El historial también lo consultan las meseras (RF44).
+  expect((await repos.ana.historial('anulada', ...RANGO)).comandas).toHaveLength(1)
 })
 
 test('las reglas exigen razón y no dejan anular a nombre de otra', async () => {

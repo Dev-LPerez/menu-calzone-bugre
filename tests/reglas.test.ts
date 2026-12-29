@@ -71,6 +71,14 @@ describe('usuarios', () => {
   })
 })
 
+describe('historial', () => {
+  test('lo consulta quien tiene una cuenta activa, no el público', async () => {
+    await assertSucceeds(getDocs(collection(como('ana'), 'comandas')))
+    await assertFails(getDocs(collection(como('inactiva'), 'comandas')))
+    await assertFails(getDocs(collection(como(null), 'comandas')))
+  })
+})
+
 describe('productos agotados', () => {
   test('dependen del permiso y solo tocan ese campo', async () => {
     await assertFails(updateDoc(doc(como('ana'), 'productos/p1'), { agotado: true }))

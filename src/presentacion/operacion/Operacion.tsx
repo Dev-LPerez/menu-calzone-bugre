@@ -119,9 +119,9 @@ function Armazon() {
           <Route path="recibir" element={<Recibir />} />
           <Route path="menu" element={<MenuOperacion />} />
           <Route path="mas" element={<Mas />} />
+          <Route path="historial" element={<Historial />} />
           {esAdmin && (
             <>
-              <Route path="historial" element={<Historial />} />
               <Route path="reportes" element={<Reportes />} />
               <Route path="costos" element={<Costos />} />
               <Route path="equipo" element={<Equipo />} />
@@ -141,7 +141,7 @@ function Barra() {
   const usuario = useUsuario()
   const { pathname } = useLocation()
   const principales =
-    usuario.rol === 'admin' ? [COMANDAS, HISTORIAL, REPORTES, MENU] : [COMANDAS, MENU]
+    usuario.rol === 'admin' ? [COMANDAS, HISTORIAL, REPORTES, MENU] : [COMANDAS, HISTORIAL, MENU]
   const enCelular = [
     ...principales,
     { a: '/operacion/mas', nombre: usuario.rol === 'admin' ? 'Más' : 'Mi cuenta', icono: Ellipsis },

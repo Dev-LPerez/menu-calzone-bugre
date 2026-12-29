@@ -150,7 +150,8 @@ service cloud.firestore {
       }
 
       allow get: if activo();
-      allow list: if admin() || (activo() && resource.data.estado == 'abierta');
+      // El historial lo consulta todo el equipo; comprobantes y costos siguen siendo del admin.
+      allow list: if activo();
 
       allow create: if puede('comandas')
         && request.resource.data.keys().hasOnly(
