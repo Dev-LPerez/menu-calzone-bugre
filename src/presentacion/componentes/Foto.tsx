@@ -1,4 +1,4 @@
-import { UtensilsCrossed } from 'lucide-react'
+import { Utensils } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Producto } from '../../dominio/modelo'
 import { useLectura } from '../contexto'
@@ -46,7 +46,7 @@ export function Foto({
       {datos ? (
         <img src={datos} alt={nombre} className="size-full object-cover" />
       ) : (
-        <UtensilsCrossed className="size-1/3" strokeWidth={1.5} aria-hidden />
+        <Utensils className="size-1/3" strokeWidth={1.5} aria-hidden />
       )}
     </div>
   )

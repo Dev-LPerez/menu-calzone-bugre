@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2, UtensilsCrossed } from 'lucide-react'
+import { Pencil, Plus, Trash2, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { dinero } from '../../dominio/formato'
 import { adicionesDe, precioDesde, seccionesDe } from '../../dominio/menu'
@@ -45,7 +45,7 @@ function Productos({ esAdmin }: { esAdmin: boolean }) {
         </Boton>
       )}
       {menu.productos.length === 0 && (
-        <Vacio icono={UtensilsCrossed} titulo="El menú está vacío">
+        <Vacio icono={Utensils} titulo="El menú está vacío">
           {esAdmin
             ? sinCategorias
               ? 'Empiece por crear una categoría en la pestaña Categorías.'

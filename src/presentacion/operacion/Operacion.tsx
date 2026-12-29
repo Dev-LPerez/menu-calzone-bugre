@@ -7,7 +7,7 @@ import {
   LogOut,
   Store,
   Users,
-  UtensilsCrossed,
+  Utensils,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect } from 'react'
@@ -34,7 +34,7 @@ interface Enlace {
 }
 
 const COMANDAS: Enlace = { a: '/operacion', nombre: 'Comandas', icono: ClipboardList }
-const MENU: Enlace = { a: '/operacion/menu', nombre: 'Menú', icono: UtensilsCrossed }
+const MENU: Enlace = { a: '/operacion/menu', nombre: 'Menú', icono: Utensils }
 const HISTORIAL: Enlace = { a: '/operacion/historial', nombre: 'Historial', icono: History }
 const REPORTES: Enlace = { a: '/operacion/reportes', nombre: 'Reportes', icono: ChartNoAxesColumn }
 const SECUNDARIOS: Enlace[] = [

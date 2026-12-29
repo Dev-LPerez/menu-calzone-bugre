@@ -1,4 +1,4 @@
-import { ChevronDown, UtensilsCrossed, WifiOff } from 'lucide-react'
+import { ChevronDown, Utensils, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
 import { adicionesDe, seccionesDe, type Seccion } from '../../dominio/menu'
@@ -23,8 +23,8 @@ export function MenuCliente() {
   return (
     <>
       <SinConexion>Sin conexión. Los precios pueden haber cambiado.</SinConexion>
-      <header className="madera repulgue px-5 pt-9 pb-12 text-crema">
-        <div className="mx-auto flex max-w-4xl items-center gap-6">
+      <header className="madera repulgue pt-9 pb-12 text-crema">
+        <div className="mx-auto flex max-w-4xl items-center gap-6 px-5">
           {negocio?.logo && (
             <img
               src={negocio.logo}
@@ -46,7 +46,7 @@ export function MenuCliente() {
           </Vacio>
         )}
         {menu && !secciones.length && conectado && (
-          <Vacio icono={UtensilsCrossed} titulo="El menú estará aquí muy pronto" />
+          <Vacio icono={Utensils} titulo="El menú estará aquí muy pronto" />
         )}
         {menu &&
           secciones.map(({ categoria, productos }) => (
