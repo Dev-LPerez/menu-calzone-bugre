@@ -93,7 +93,7 @@ export function MiPedido({
         alCerrar()
       }}
       onClick={(e) => e.target === e.currentTarget && alCerrar()}
-      className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-crema p-0 text-cacao backdrop:bg-cacao-hondo/70 sm:m-auto sm:max-w-md sm:rounded-3xl"
+      className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-clip rounded-t-3xl bg-crema p-0 text-cacao backdrop:bg-cacao-hondo/70 sm:m-auto sm:max-w-md sm:rounded-3xl"
     >
       <div className="flex max-h-[94dvh] flex-col">
         <header className="madera flex items-center gap-2 px-4 py-3 text-crema">

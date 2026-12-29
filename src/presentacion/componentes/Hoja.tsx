@@ -37,7 +37,7 @@ export function Hoja({
       className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-visible bg-transparent p-0 backdrop:bg-cacao-hondo/60 sm:m-auto sm:max-w-lg"
     >
       <m.div
-        className="flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl bg-crema sm:rounded-2xl"
+        className="flex max-h-[92dvh] flex-col overflow-clip rounded-t-2xl bg-crema sm:rounded-2xl"
         initial={{ y: '40%', opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '40%', opacity: 0, transition: { duration: 0.18 } }}

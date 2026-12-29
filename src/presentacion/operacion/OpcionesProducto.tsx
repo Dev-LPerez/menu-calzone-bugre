@@ -34,7 +34,7 @@ export function OpcionesProducto({
     ? null
     : armarLinea(id, producto, menu, { tamanoId, adiciones: elegidas, cantidad, nota }, linea)
   const opcion =
-    'flex min-h-12 items-center gap-3 border-b border-linea has-checked:font-bold'
+    'relative flex min-h-12 items-center gap-3 border-b border-linea has-checked:font-bold'
 
   return (
     <Hoja

@@ -66,7 +66,7 @@ export function Cobrar({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () =
         {MEDIOS.map(({ valor, nombre, icono: Icono }) => (
           <label
             key={valor}
-            className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border-2 border-linea bg-white font-bold has-checked:border-cacao has-checked:bg-trigo-claro has-focus-visible:outline-3 has-focus-visible:outline-trigo"
+            className="relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border-2 border-linea bg-white font-bold has-checked:border-cacao has-checked:bg-trigo-claro has-focus-visible:outline-3 has-focus-visible:outline-trigo"
           >
             <input
               type="radio"

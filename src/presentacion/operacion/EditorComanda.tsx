@@ -183,6 +183,7 @@ function Edicion({ pedido }: { pedido: Pedido }) {
           initial={{ scale: 1.06 }}
           animate={{ scale: 1 }}
           onClick={() => setVerPedido(true)}
+          data-flotante
           className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 flex min-h-14 items-center justify-between rounded-full bg-cacao px-6 font-extrabold text-crema shadow-lg lg:hidden"
         >
           <span>Ver {plural(contarProductos(lineas), 'producto', 'productos')}</span>

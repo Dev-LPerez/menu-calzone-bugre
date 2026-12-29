@@ -12,7 +12,7 @@ import { useMiPedido } from './estadoPedido'
 import { Precio } from './Precio'
 
 const OPCION =
-  'flex min-h-13 items-center justify-between gap-3 rounded-full border-2 border-linea px-5 has-checked:border-cacao has-checked:bg-trigo has-focus-visible:outline-3 has-focus-visible:outline-corteza'
+  'relative flex min-h-13 items-center justify-between gap-3 rounded-full border-2 border-linea px-5 has-checked:border-cacao has-checked:bg-trigo has-focus-visible:outline-3 has-focus-visible:outline-corteza'
 
 /** Recorte que coincide con la fila de la que nace el detalle. */
 const desdeFila = (panel: HTMLElement, fila: DOMRect) => {
@@ -118,7 +118,7 @@ export function Detalle({
     >
       <div
         ref={panel}
-        className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-3xl bg-crema text-cacao sm:rounded-3xl"
+        className="flex max-h-[94dvh] flex-col overflow-clip rounded-t-3xl bg-crema text-cacao sm:rounded-3xl"
       >
         <div ref={asa} className="madera touch-none px-6 pt-3 pb-6 text-crema">
           <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-trigo sm:invisible" aria-hidden />
@@ -133,7 +133,7 @@ export function Detalle({
               className="-mr-3 hover:bg-white/15!"
             />
           </div>
-          {p.descripcion && <p className="mt-2 text-trigo-claro">{p.descripcion}</p>}
+          {p.descripcion && <p data-sobra className="mt-2 text-trigo-claro">{p.descripcion}</p>}
         </div>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-6">

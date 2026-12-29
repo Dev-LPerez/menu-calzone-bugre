@@ -103,6 +103,18 @@
   }
 }
 
+/* Con el teclado abierto, las ventanas quedan encima de él y se quita lo que estorba. */
+html[data-teclado] dialog[open] {
+  margin-bottom: var(--tapado);
+  max-height: var(--visible);
+}
+html[data-teclado] dialog[open] > div {
+  max-height: var(--visible);
+}
+html[data-teclado] :is([data-sobra], [data-flotante], nav[aria-label='Principal']) {
+  display: none;
+}
+
 @media print {
   .no-imprimir {
     display: none !important;

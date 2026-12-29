@@ -8,6 +8,7 @@ import { compartirLista } from './infraestructura/compartirLista'
 import { lecturaMenu } from './infraestructura/lecturaMenu'
 import { App } from './presentacion/App'
 import { ContextoCompartir, ContextoLectura, ContextoOperacion } from './presentacion/contexto'
+import { seguirTeclado } from './presentacion/teclado'
 
 const Operacion = lazy(async () => {
   const [{ serviciosOperacion }, { Operacion: Pantallas }] = await Promise.all([
@@ -22,6 +23,8 @@ const Operacion = lazy(async () => {
     ),
   }
 })
+
+seguirTeclado()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
