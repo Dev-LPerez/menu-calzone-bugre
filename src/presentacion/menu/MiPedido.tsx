@@ -1,9 +1,15 @@
-import { ArrowLeft, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { contarProductos, resumenLinea, totalComanda, totalLinea } from '../../dominio/comanda'
 import { dinero, plural } from '../../dominio/formato'
-import { codificarLista, enlaceDePedido, lineaDeEleccion, vencida } from '../../dominio/lista'
+import {
+  codificarLista,
+  enlaceDePedido,
+  lineaDeEleccion,
+  vencida,
+  type Eleccion,
+} from '../../dominio/lista'
 import type { Linea, Menu } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
 import { Boton, BotonIcono } from '../componentes/ui'
@@ -48,7 +54,15 @@ export function BarraPedido({ menu, alAbrir }: { menu: Menu; alAbrir: () => void
   )
 }
 
-export function MiPedido({ menu, alCerrar }: { menu: Menu; alCerrar: () => void }) {
+export function MiPedido({
+  menu,
+  alCerrar,
+  alEditar,
+}: {
+  menu: Menu
+  alCerrar: () => void
+  alEditar: (e: Eleccion, origen: DOMRect) => void
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const { elecciones, cambiar } = useMiPedido()
   const [mostrando, setMostrando] = useState(false)
@@ -118,11 +132,20 @@ export function MiPedido({ menu, alCerrar }: { menu: Menu; alCerrar: () => void 
                         cambiar(elecciones.map((x) => (x.id === e.id ? { ...x, cantidad } : x)))
                       }
                     />
-                    <BotonIcono
-                      icono={Trash2}
-                      nombre={`Quitar ${l?.nombre ?? 'producto'}`}
-                      onClick={() => cambiar(elecciones.filter((x) => x.id !== e.id))}
-                    />
+                    <div className="flex">
+                      {l && (
+                        <BotonIcono
+                          icono={Pencil}
+                          nombre={`Editar ${l.nombre}`}
+                          onClick={(ev) => alEditar(e, ev.currentTarget.getBoundingClientRect())}
+                        />
+                      )}
+                      <BotonIcono
+                        icono={Trash2}
+                        nombre={`Quitar ${l?.nombre ?? 'producto'}`}
+                        onClick={() => cambiar(elecciones.filter((x) => x.id !== e.id))}
+                      />
+                    </div>
                   </div>
                 </li>
               ))}

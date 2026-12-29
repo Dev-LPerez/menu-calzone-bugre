@@ -24,8 +24,13 @@ export function MenuCliente() {
   const negocio = useObservado(lectura.observarNegocio)
   const { dato: menu, error } = useObservado(lectura.observarMenu)
   const secciones = menu ? conRecomendados(seccionesDe(menu), menu.productos) : []
-  const [abierto, setAbierto] = useState<{ id: string; origen: DOMRect } | null>(null)
+  const [abierto, setAbierto] = useState<{
+    id: string
+    origen: DOMRect
+    eleccionId?: string
+  } | null>(null)
   const producto = menu?.productos.find((p) => p.id === abierto?.id)
+  const previa = useMiPedido((s) => s.elecciones.find((e) => e.id === abierto?.eleccionId))
   const nombre = negocio.dato?.nombre
   const [verPedido, setVerPedido] = useState(false)
   const conPedido = useMiPedido((s) => s.elecciones.length > 0)
@@ -61,11 +66,16 @@ export function MenuCliente() {
         </>
       )}
       {menu && verPedido && (
-        <MiPedido menu={menu} alCerrar={() => setVerPedido(false)} />
+        <MiPedido
+          menu={menu}
+          alCerrar={() => setVerPedido(false)}
+          alEditar={(e, origen) => setAbierto({ id: e.productoId, origen, eleccionId: e.id })}
+        />
       )}
       {menu && abierto && producto && (
         <Detalle
-          key={producto.id}
+          key={abierto.eleccionId ?? producto.id}
+          previa={previa}
           producto={producto}
           menu={menu}
           origen={abierto.origen}

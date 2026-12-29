@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
-import { NOTA_MAXIMA } from '../../dominio/lista'
+import { NOTA_MAXIMA, type Eleccion } from '../../dominio/lista'
 import { adicionesDe, precioElegido, rebajar } from '../../dominio/menu'
 import type { Menu, Producto } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
@@ -26,11 +26,14 @@ export function Detalle({
   producto: p,
   menu,
   origen,
+  previa,
   alCerrar,
 }: {
   producto: Producto
   menu: Menu
   origen: DOMRect
+  /** Lo que ya estaba en el pedido, si se está cambiando. */
+  previa?: Eleccion
   alCerrar: () => void
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -38,11 +41,11 @@ export function Detalle({
   const asa = useRef<HTMLDivElement>(null)
   const cerrando = useRef(false)
   const idTitulo = useId()
-  const [tamanoId, setTamanoId] = useState(p.tamanos[0]?.id ?? null)
-  const [elegidas, setElegidas] = useState<string[]>([])
-  const [cantidad, setCantidad] = useState(1)
-  const [nota, setNota] = useState('')
-  const agregar = useMiPedido((s) => s.agregar)
+  const [tamanoId, setTamanoId] = useState(previa?.tamanoId ?? p.tamanos[0]?.id ?? null)
+  const [elegidas, setElegidas] = useState<string[]>(previa?.adiciones ?? [])
+  const [cantidad, setCantidad] = useState(previa?.cantidad ?? 1)
+  const [nota, setNota] = useState(previa?.nota ?? '')
+  const { agregar, cambiar, elecciones } = useMiPedido()
   const adiciones = adicionesDe(p, menu)
   const total = precioElegido(p, tamanoId, adiciones, elegidas)
 
@@ -219,18 +222,25 @@ export function Detalle({
               <button
                 type="button"
                 onClick={() => {
-                  agregar({
+                  const eleccion = {
                     productoId: p.id,
                     tamanoId,
                     adiciones: elegidas,
                     cantidad,
                     nota: nota.trim(),
-                  })
+                  }
+                  if (previa)
+                    cambiar(
+                      elecciones.map((e) =>
+                        e.id === previa.id ? { ...eleccion, id: previa.id } : e,
+                      ),
+                    )
+                  else agregar(eleccion)
                   cerrar()
                 }}
                 className="flex min-h-14 flex-1 items-center justify-between gap-3 rounded-full bg-cacao px-5 font-extrabold text-crema transition-transform active:scale-[0.97]"
               >
-                <span>Agregar</span>
+                <span>{previa ? 'Actualizar' : 'Agregar'}</span>
                 <Precio valor={total * cantidad} className="text-2xl text-trigo" />
               </button>
             </div>
