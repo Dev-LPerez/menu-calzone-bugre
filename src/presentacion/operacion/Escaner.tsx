@@ -5,6 +5,12 @@ import { Aviso, Boton, Cargando } from '../componentes/ui'
 import { useServicios } from '../contexto'
 
 const PAUSA = 200
+// Algunos celulares cierran la página mientras está abierta la cámara y la foto se pierde.
+const ESPERANDO_FOTO = 'esperando-foto'
+const seRecargo = sessionStorage.getItem(ESPERANDO_FOTO) !== null
+sessionStorage.removeItem(ESPERANDO_FOTO)
+const FOTO_PERDIDA =
+  'La página se recargó y no llegó la foto. Inténtelo otra vez o use el código.'
 const OTRO_QR = 'Ese QR no es un pedido. Pídale al cliente que toque "Mostrar a la mesera".'
 
 /** El navegador solo presta la cámara en vivo a páginas con https. */
@@ -17,7 +23,8 @@ const hayVideo = () => window.isSecureContext && !!navigator.mediaDevices?.getUs
 export function Escaner({ alLeer }: { alLeer: (datos: string) => void }) {
   const [abierto, setAbierto] = useState(false)
   const [enVivo, setEnVivo] = useState(hayVideo)
-  const [aviso, setAviso] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(seRecargo ? FOTO_PERDIDA : null)
+  const [leyendo, setLeyendo] = useState(false)
   const foto = useRef<HTMLInputElement>(null)
   const { lectorQr } = useServicios()
 
@@ -29,7 +36,9 @@ export function Escaner({ alLeer }: { alLeer: (datos: string) => void }) {
   }
 
   const leerFoto = async (archivo: File) => {
+    sessionStorage.removeItem(ESPERANDO_FOTO)
     setAviso(null)
+    setLeyendo(true)
     try {
       const imagen = await createImageBitmap(archivo)
       const texto = await lectorQr.leer(imagen, imagen.width, imagen.height)
@@ -38,6 +47,8 @@ export function Escaner({ alLeer }: { alLeer: (datos: string) => void }) {
       else setAviso('No se vio el QR en la foto. Acérquese, sin reflejos, y tómela otra vez.')
     } catch {
       setAviso('No se pudo leer la foto. Inténtelo otra vez o use el código.')
+    } finally {
+      setLeyendo(false)
     }
   }
 
@@ -45,15 +56,19 @@ export function Escaner({ alLeer }: { alLeer: (datos: string) => void }) {
     <div className="space-y-3">
       <Boton
         icono={abierto ? Camera : ScanQrCode}
+        ocupado={leyendo}
         variante={abierto ? 'suave' : undefined}
         className={`w-full ${abierto ? 'border border-[#b99b74]' : ''}`}
         onClick={() => {
           setAviso(null)
-          if (!enVivo) return foto.current!.click()
+          if (!enVivo) {
+            sessionStorage.setItem(ESPERANDO_FOTO, '1')
+            return foto.current!.click()
+          }
           setAbierto(!abierto)
         }}
       >
-        {abierto ? 'Cerrar la cámara' : 'Escanear QR'}
+        {leyendo ? 'Leyendo la foto' : abierto ? 'Cerrar la cámara' : 'Escanear QR'}
       </Boton>
       {abierto && enVivo && (
         <Visor
