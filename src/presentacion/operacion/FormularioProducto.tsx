@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useFieldArray, useForm, type Control, type UseFormReturn } from 'react-hook-form'
+import { useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 import { z } from 'zod'
 import { nuevoId } from '../../aplicacion/id'
 import type { Producto } from '../../dominio/modelo'
@@ -174,7 +174,7 @@ function ListaOpciones({
   boton: string
 }) {
   const { fields, append, remove } = useFieldArray({
-    control: form.control as Control<Entrada>,
+    control: form.control,
     name: campo,
     keyName: 'llave',
   })
