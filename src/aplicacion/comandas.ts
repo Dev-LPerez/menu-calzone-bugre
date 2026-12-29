@@ -1,0 +1,72 @@
+import {
+  LINEAS_MAXIMAS,
+  noDisponibles,
+  RAZON_MINIMA,
+  totalComanda,
+} from '../dominio/comanda'
+import {
+  ErrorNegocio,
+  type Comanda,
+  type Id,
+  type Linea,
+  type MedioPago,
+  type Menu,
+  type Usuario,
+} from '../dominio/modelo'
+import type { RepoComandas } from './puertos'
+
+export interface Pedido {
+  id: Id
+  /** null mientras no se haya guardado por primera vez. */
+  numero: number | null
+  version: number
+  lineas: Linea[]
+  guardadas: Linea[]
+}
+
+export async function guardarPedido(
+  repo: RepoComandas,
+  pedido: Pedido,
+  menu: Menu,
+  autor: Usuario,
+): Promise<number> {
+  const { id, numero, version, lineas, guardadas } = pedido
+  if (lineas.length === 0) throw new ErrorNegocio('Agregue al menos un producto.')
+  if (lineas.length > LINEAS_MAXIMAS)
+    throw new ErrorNegocio('La comanda es muy larga. Divídala en dos.')
+  const faltan = noDisponibles(lineas, guardadas, menu)
+  if (faltan.length)
+    throw new ErrorNegocio(`Ya no hay: ${faltan.join(', ')}. Quítelo para guardar.`)
+  const total = totalComanda(lineas)
+  if (numero === null) return repo.crear(id, lineas, total, autor)
+  await repo.editar(id, version, lineas, total)
+  return numero
+}
+
+export const cobrarComanda = (
+  repo: RepoComandas,
+  comanda: Comanda,
+  medio: MedioPago | null,
+  comprobante: string | null,
+  autor: Usuario,
+) => {
+  if (!medio) throw new ErrorNegocio('Elija el medio de pago.')
+  return repo.cerrar(
+    comanda.id,
+    comanda.version,
+    medio,
+    medio === 'transferencia' ? comprobante : null,
+    autor,
+  )
+}
+
+export const anularComanda = (
+  repo: RepoComandas,
+  comanda: Comanda,
+  razon: string,
+  autor: Usuario,
+) => {
+  const limpia = razon.trim()
+  if (limpia.length < RAZON_MINIMA) throw new ErrorNegocio('Escriba la razón de la anulación.')
+  return repo.anular(comanda.id, limpia, autor)
+}
