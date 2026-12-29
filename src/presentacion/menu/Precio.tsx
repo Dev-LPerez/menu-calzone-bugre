@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { dinero } from '../../dominio/formato'
+import { escribir } from '../componentes/escribir'
 import { conMovimiento } from './animacion'
 
 const DURACION = 450
@@ -13,7 +14,7 @@ export function Precio({ valor, className }: { valor: number; className?: string
     const desde = mostrado.current
     const pintar = (n: number) => {
       mostrado.current = n
-      ref.current!.textContent = dinero(n)
+      escribir(ref.current!, dinero(n))
     }
     if (desde === valor || !conMovimiento()) return pintar(valor)
     const inicio = performance.now()
@@ -28,7 +29,11 @@ export function Precio({ valor, className }: { valor: number; className?: string
 
   return (
     <>
-      <span ref={ref} aria-hidden className={`tabular-nums ${className ?? ''}`} />
+      <span
+        ref={ref}
+        aria-hidden
+        className={`pointer-events-none tabular-nums ${className ?? ''}`}
+      />
       <span className="sr-only" aria-live="polite">
         {dinero(valor)}
       </span>
