@@ -20,7 +20,7 @@ export const compartirLista: CompartirLista = {
       doc(db, 'recibos', pedidoId),
       (s) => {
         const d = s.data({ serverTimestamps: 'estimate' })
-        if (d) alCambiar({ numero: d.numero, marca: d.actualizado.toMillis(), pagada: d.pagada ?? null })
+        if (d) alCambiar({ numero: d.numero, marca: d.actualizado.toMillis(), cobros: d.cobros ?? [] })
       },
       (e) => console.error(e),
     ),

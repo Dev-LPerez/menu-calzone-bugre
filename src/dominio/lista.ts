@@ -46,6 +46,16 @@ export function descontar(lista: Eleccion[], pagadas: Eleccion[]): Eleccion[] {
   })
 }
 
+/** Lo que dice una línea ya cobrada, en forma de elección. */
+export const eleccionDeLinea = (l: Linea): Eleccion => ({
+  id: l.id,
+  productoId: l.productoId,
+  tamanoId: l.tamano?.id ?? null,
+  adiciones: l.adiciones.map((a) => a.id),
+  cantidad: l.cantidad,
+  nota: l.nota,
+})
+
 /** La línea con los precios de hoy, o null si el producto o el tamaño ya no existen. */
 export function lineaDeEleccion(e: Eleccion, menu: Menu): Linea | null {
   const producto = menu.productos.find((p) => p.id === e.productoId)

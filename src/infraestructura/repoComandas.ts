@@ -100,8 +100,8 @@ async function anotar(tx: Transaction, pedidoId: Id | null | undefined, comandaI
       comandas: lista,
       numero,
       actualizado: serverTimestamp(),
-      // Un cobro anterior no se pierde si el celular aún no lo ha visto.
-      ...(anterior?.pagada && { pagada: anterior.pagada }),
+      // Los cobros anteriores no se pierden si el celular aún no los ha visto.
+      ...(anterior?.cobros && { cobros: anterior.cobros }),
     })
 }
 
@@ -219,7 +219,11 @@ export const repoComandas: RepoComandas = {
             comandas: arrayUnion(id),
             numero: comanda.numero,
             actualizado: serverTimestamp(),
-            pagada: { numero: comanda.numero, total: comanda.total, lineas: comanda.lineas },
+            cobros: arrayUnion({
+              numero: comanda.numero,
+              total: comanda.total,
+              lineas: comanda.lineas,
+            }),
           },
           { merge: true },
         )

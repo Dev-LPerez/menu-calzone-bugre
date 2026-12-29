@@ -79,9 +79,10 @@ service cloud.firestore {
     match /recibos/{pedidoId} {
       allow get: if true;
       allow create, update: if (puede('comandas') || puede('cobrar'))
-        && request.resource.data.keys().hasOnly(['comandas', 'numero', 'actualizado', 'pagada'])
-        && (!('pagada' in request.resource.data)
-          || request.resource.data.pagada.keys().hasOnly(['numero', 'total', 'lineas']))
+        && request.resource.data.keys().hasOnly(['comandas', 'numero', 'actualizado', 'cobros', 'pagada'])
+        // 'pagada' la escribe la versión anterior: rechazarla impediría cobrar en una pestaña vieja.
+        && (!('cobros' in request.resource.data)
+          || (request.resource.data.cobros is list && request.resource.data.cobros.size() <= 20))
         && request.resource.data.comandas is list
         && request.resource.data.comandas.size() > 0
         && request.resource.data.comandas.size() <= 20

@@ -153,5 +153,15 @@ test('al cobrar, el celular del cliente recibe lo pagado', async () => {
   await repos.ana.crear('p', [linea()], 11_000, ana, { pedidoId })
   await repos.ana.cerrar('p', 1, 'efectivo', null, ana)
   const recibo = (await getDoc(doc(bases.ana, 'recibos', pedidoId))).data()!
-  expect([recibo.pagada.numero, recibo.pagada.total, recibo.comandas]).toEqual([1, 11_000, ['p']])
+  expect([recibo.cobros[0].numero, recibo.cobros[0].total, recibo.comandas]).toEqual([1, 11_000, ['p']])
+})
+
+test('un segundo cobro del mismo pedido no borra el primero', async () => {
+  const pedidoId = 'abcdefghij0123456781'
+  for (const id of ['q', 'r']) {
+    await repos.ana.crear(id, [linea()], 11_000, ana, { pedidoId })
+    await repos.ana.cerrar(id, 1, 'efectivo', null, ana)
+  }
+  const recibo = (await getDoc(doc(bases.ana, 'recibos', pedidoId))).data()!
+  expect(recibo.cobros.map((c: { numero: number }) => c.numero)).toEqual([1, 2])
 })

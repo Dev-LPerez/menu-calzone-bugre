@@ -2,7 +2,13 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { nuevoId } from '../../aplicacion/id'
 import type { Pagada, Registro } from '../../aplicacion/puertos'
-import { agregarEleccion, descontar, vencida, type Eleccion } from '../../dominio/lista'
+import {
+  agregarEleccion,
+  descontar,
+  eleccionDeLinea,
+  vencida,
+  type Eleccion,
+} from '../../dominio/lista'
 
 interface MiPedido {
   elecciones: Eleccion[]
@@ -70,25 +76,29 @@ export type Noticia = { numero: number; tipo: 'registrado' | 'actualizado' | 'pa
 export function recibirRegistro(registro: Registro): Noticia | null {
   const s = useMiPedido.getState()
   if (s.registro && s.registro.marca >= registro.marca) return null
-  const { pagada } = registro
   const actualizada = Date.now()
+  const nuevos = registro.cobros.filter((c) => !s.pagadas.some((p) => p.numero === c.numero))
 
-  if (pagada && !s.pagadas.some((p) => p.numero === pagada.numero)) {
-    const elecciones = descontar(
-      s.elecciones,
-      s.registradas.length ? s.registradas : s.mostradas,
-    )
-    // Lo que quede es un pedido nuevo, salvo que ya tenga otra comanda abierta.
-    const sigue = registro.numero !== pagada.numero
+  if (nuevos.length) {
+    // Si la última comanda sigue abierta, solo sale lo que de verdad se cobró.
+    const sigue = !registro.cobros.some((c) => c.numero === registro.numero)
+    const yaLaVio = s.registro?.numero === registro.numero
+    const pagado = sigue
+      ? nuevos.flatMap((c) => c.lineas.map(eleccionDeLinea))
+      : yaLaVio
+        ? s.registradas
+        : s.mostradas
+    const elecciones = descontar(s.elecciones, pagado)
     useMiPedido.setState({
       actualizada,
       elecciones,
-      pagadas: [...s.pagadas, pagada],
+      pagadas: [...s.pagadas, ...nuevos],
+      // Lo que quede es un pedido nuevo, salvo que ya tenga otra comanda abierta.
       ...(sigue
         ? { registro, registradas: s.mostradas }
         : { ...nuevo, pedidoId: elecciones.length ? nuevoId() : '' }),
     })
-    return { numero: pagada.numero, tipo: 'pagado' }
+    return { numero: nuevos.at(-1)!.numero, tipo: 'pagado' }
   }
 
   useMiPedido.setState({ actualizada, registro, registradas: s.mostradas })
