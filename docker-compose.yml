@@ -14,7 +14,7 @@ services:
       FIREBASE_AUTH_EMULATOR_HOST: firebase:9099
     volumes:
       - .:/app
-      - node_modules:/app/node_modules
+      - /app/node_modules
     depends_on:
       - firebase
 
@@ -36,6 +36,3 @@ services:
     init: true
     stop_signal: SIGINT
     stop_grace_period: 30s
-
-volumes:
-  node_modules:
