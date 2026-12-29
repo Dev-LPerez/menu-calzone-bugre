@@ -2,11 +2,13 @@ import { initializeApp } from 'firebase/app'
 import {
   connectFirestoreEmulator,
   initializeFirestore,
+  memoryLocalCache,
   persistentLocalCache,
   persistentMultipleTabManager,
   runTransaction,
   type Transaction,
 } from 'firebase/firestore'
+import { guardaEnDispositivo } from './cache'
 
 const env = import.meta.env
 
@@ -22,9 +24,10 @@ export const hostEmulador = window.location.hostname
 
 export const app = initializeApp(opciones)
 
-// Guarda el menú en el dispositivo (RNF03).
 export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  localCache: guardaEnDispositivo(window.location.pathname)
+    ? persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    : memoryLocalCache(),
 })
 if (usarEmulador) connectFirestoreEmulator(db, hostEmulador, 8080)
 
