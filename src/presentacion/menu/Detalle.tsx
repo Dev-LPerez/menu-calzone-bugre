@@ -1,0 +1,199 @@
+import { Check, X } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { dinero } from '../../dominio/formato'
+import { adicionesDe, precioElegido } from '../../dominio/menu'
+import type { Menu, Producto } from '../../dominio/modelo'
+import { Foto } from '../componentes/Foto'
+import { BotonIcono } from '../componentes/ui'
+import { conMovimiento, Draggable, gsap, useGSAP } from './animacion'
+import { Precio } from './Precio'
+
+const OPCION =
+  'flex min-h-13 items-center justify-between gap-3 rounded-full border-2 border-linea px-5 has-checked:border-cacao has-checked:bg-trigo has-focus-visible:outline-3 has-focus-visible:outline-corteza'
+
+/** Recorte que coincide con la fila de la que nace el detalle. */
+const desdeFila = (panel: HTMLElement, fila: DOMRect) => {
+  const p = panel.getBoundingClientRect()
+  const arriba = Math.min(Math.max(fila.top - p.top, 0), Math.max(p.height - 80, 0))
+  const abajo = Math.min(Math.max(p.bottom - fila.bottom, 0), Math.max(p.height - arriba - 80, 0))
+  return `inset(${arriba}px 12px ${abajo}px 12px round 24px)`
+}
+
+export function Detalle({
+  producto: p,
+  menu,
+  origen,
+  alCerrar,
+}: {
+  producto: Producto
+  menu: Menu
+  origen: DOMRect
+  alCerrar: () => void
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const asa = useRef<HTMLDivElement>(null)
+  const cerrando = useRef(false)
+  const idTitulo = useId()
+  const [tamanoId, setTamanoId] = useState(p.tamanos[0]?.id ?? null)
+  const [elegidas, setElegidas] = useState<string[]>([])
+  const adiciones = adicionesDe(p, menu)
+  const total = precioElegido(p, tamanoId, adiciones, elegidas)
+
+  const { contextSafe } = useGSAP(
+    () => {
+      const hoja = panel.current!
+      const d = dialogo.current!
+      if (!d.open) d.showModal()
+      if (conMovimiento()) {
+        gsap.fromTo(
+          hoja,
+          { clipPath: desdeFila(hoja, origen) },
+          {
+            clipPath: 'inset(0px 0px 0px 0px round 24px)',
+            duration: 0.55,
+            ease: 'expo.out',
+            clearProps: 'clipPath',
+          },
+        )
+        gsap.from('[data-parte]', {
+          opacity: 0,
+          y: 16,
+          duration: 0.4,
+          stagger: 0.05,
+          delay: 0.08,
+          clearProps: 'all',
+        })
+      }
+      Draggable.create(hoja, {
+        type: 'y',
+        trigger: asa.current,
+        bounds: { minY: 0, maxY: window.innerHeight },
+        onDragEnd() {
+          if (this.y > 110) cerrar()
+          else gsap.to(hoja, { y: 0, duration: 0.3, ease: 'power3.out' })
+        },
+      })
+    },
+    { scope: dialogo },
+  )
+
+  const cerrar = contextSafe(() => {
+    if (cerrando.current) return
+    cerrando.current = true
+    const terminar = () => {
+      dialogo.current?.close()
+      alCerrar()
+    }
+    if (!conMovimiento()) return terminar()
+    gsap.to(panel.current, {
+      y: panel.current!.offsetHeight,
+      duration: 0.28,
+      ease: 'power2.in',
+      onComplete: terminar,
+    })
+  })
+
+  return (
+    <dialog
+      ref={dialogo}
+      aria-labelledby={idTitulo}
+      onCancel={(e) => {
+        e.preventDefault()
+        cerrar()
+      }}
+      onClick={(e) => e.target === e.currentTarget && cerrar()}
+      className="m-0 mt-auto max-h-[94dvh] w-full max-w-none overflow-visible bg-transparent p-0 backdrop:bg-cacao-hondo/70 sm:m-auto sm:max-w-md"
+    >
+      <div
+        ref={panel}
+        className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-3xl bg-crema text-cacao sm:rounded-3xl"
+      >
+        <div ref={asa} className="madera touch-none px-6 pt-3 pb-6 text-crema">
+          <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-trigo sm:invisible" aria-hidden />
+          <div className="flex items-start justify-between gap-3">
+            <h2 id={idTitulo} className="font-letrero text-4xl leading-none font-bold text-balance">
+              {p.nombre}
+            </h2>
+            <BotonIcono
+              icono={X}
+              nombre="Cerrar"
+              onClick={cerrar}
+              className="-mr-3 hover:bg-white/15!"
+            />
+          </div>
+          {p.descripcion && <p className="mt-2 text-trigo-claro">{p.descripcion}</p>}
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-6">
+          {!!p.fotoVersion && (
+            <div data-parte>
+              <Foto producto={p} className="aspect-[4/3] w-full rounded-2xl" />
+            </div>
+          )}
+          {p.tamanos.length > 0 && (
+            <fieldset data-parte className="space-y-2">
+              <legend className="mb-2 text-lg font-extrabold">Tamaño</legend>
+              {p.tamanos.map((t) => (
+                <label key={t.id} className={OPCION}>
+                  <input
+                    type="radio"
+                    name="tamano"
+                    className="sr-only"
+                    checked={t.id === tamanoId}
+                    onChange={() => setTamanoId(t.id)}
+                  />
+                  <span className="font-bold">{t.nombre}</span>
+                  <span className="font-extrabold tabular-nums">{dinero(t.precio)}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {adiciones.length > 0 && (
+            <fieldset data-parte className="space-y-2">
+              <legend className="mb-2 text-lg font-extrabold">Adiciones</legend>
+              {adiciones.map((a) => (
+                <label key={a.id} className={`group ${OPCION}`}>
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={elegidas.includes(a.id)}
+                    onChange={(e) =>
+                      setElegidas(
+                        e.target.checked
+                          ? [...elegidas, a.id]
+                          : elegidas.filter((id) => id !== a.id),
+                      )
+                    }
+                  />
+                  <span className="flex items-center gap-2 font-bold">
+                    <Check
+                      className="size-5 w-0 transition-[width] group-has-checked:w-5"
+                      aria-hidden
+                    />
+                    {a.nombre}
+                  </span>
+                  <span className="tabular-nums">+ {dinero(a.precio)}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </div>
+
+        <div className="border-t border-linea px-6 py-4">
+          {p.agotado ? (
+            <p className="text-center text-lg font-extrabold text-tomate">Agotado por ahora</p>
+          ) : (
+            <div className="flex items-end justify-between gap-4">
+              <p className="leading-tight">
+                <span className="block font-extrabold">Le sale en</span>
+                <span className="text-sm text-corteza">Pídalo a su mesera</span>
+              </p>
+              <Precio valor={total} className="text-4xl font-extrabold" />
+            </div>
+          )}
+        </div>
+      </div>
+    </dialog>
+  )
+}

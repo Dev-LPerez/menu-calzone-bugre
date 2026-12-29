@@ -1,79 +1,209 @@
-import { ChevronDown, Utensils, WifiOff } from 'lucide-react'
+import { ArrowDown, Utensils, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
-import { adicionesDe, seccionesDe, type Seccion } from '../../dominio/menu'
-import type { Menu, Opcion, Producto } from '../../dominio/modelo'
+import { precioDesde, seccionesDe, type Seccion } from '../../dominio/menu'
+import type { Negocio, Producto } from '../../dominio/modelo'
 import { Foto } from '../componentes/Foto'
 import { SinConexion } from '../componentes/SinConexion'
 import { Cargando, Vacio } from '../componentes/ui'
 import { useLectura } from '../contexto'
 import { useConexion, useObservado } from '../ganchos'
+import { conMovimiento, gsap, ScrollTrigger, SplitText, useGSAP } from './animacion'
+import { Detalle } from './Detalle'
+
+/** Cada categoría cambia de ambiente: masa, horno y corteza. */
+const TONOS = ['tono-crema', 'tono-cacao', 'tono-trigo']
+
+type Abrir = (id: string, origen: DOMRect) => void
 
 export function MenuCliente() {
   const lectura = useLectura()
   const conectado = useConexion()
-  const { dato: negocio } = useObservado(lectura.observarNegocio)
+  const negocio = useObservado(lectura.observarNegocio)
   const { dato: menu, error } = useObservado(lectura.observarMenu)
   const secciones = menu ? seccionesDe(menu) : []
+  const [abierto, setAbierto] = useState<{ id: string; origen: DOMRect } | null>(null)
+  const producto = menu?.productos.find((p) => p.id === abierto?.id)
+  const nombre = negocio.dato?.nombre
 
   useEffect(() => {
-    if (negocio?.nombre) document.title = negocio.nombre
-  }, [negocio])
+    if (nombre) document.title = nombre
+  }, [nombre])
+
+  // La entrada espera al nombre para no mostrar uno provisional.
+  const listo = !!menu && (negocio.dato !== undefined || !!negocio.error)
 
   return (
     <>
       <SinConexion>Sin conexión. Los precios pueden haber cambiado.</SinConexion>
-      <header className="madera repulgue pt-9 pb-12 text-crema">
-        <div className="mx-auto flex max-w-4xl items-center gap-6 px-5">
-          {negocio?.logo && (
-            <img
-              src={negocio.logo}
-              alt=""
-              className="sello size-24 shrink-0 object-cover sm:size-32"
-            />
+      {!listo && !error && <Cargando />}
+      {(error || (listo && !secciones.length && !conectado)) && (
+        <Vacio icono={WifiOff} titulo="No se pudo cargar el menú">
+          Revise su conexión y vuelva a abrir la página.
+        </Vacio>
+      )}
+      {listo && !error && (
+        <>
+          <Portada negocio={negocio.dato ?? null} secciones={secciones} />
+          {!secciones.length && conectado && (
+            <Vacio icono={Utensils} titulo="El menú estará aquí muy pronto" />
           )}
-          <h1 className="font-letrero text-5xl leading-[0.95] font-bold text-balance sm:text-7xl">
-            {negocio?.nombre || 'Menú'}
-          </h1>
-        </div>
-      </header>
-      {secciones.length > 1 && <Indice secciones={secciones} />}
-      <main className="mx-auto max-w-4xl px-5 pb-16">
-        {!menu && !error && <Cargando />}
-        {(error || (menu && !secciones.length && !conectado)) && (
-          <Vacio icono={WifiOff} titulo="No se pudo cargar el menú">
-            Revise su conexión y vuelva a abrir la página.
-          </Vacio>
-        )}
-        {menu && !secciones.length && conectado && (
-          <Vacio icono={Utensils} titulo="El menú estará aquí muy pronto" />
-        )}
-        {menu &&
-          secciones.map(({ categoria, productos }) => (
-            <section
-              key={categoria.id}
-              id={`c-${categoria.id}`}
-              aria-labelledby={`t-${categoria.id}`}
-              className="scroll-mt-16 pt-9"
-            >
-              <h2 id={`t-${categoria.id}`} className="mb-2 font-letrero text-4xl font-bold">
-                {categoria.nombre}
-              </h2>
-              <ul className="grid gap-x-10 md:grid-cols-2">
-                {productos.map((p) => (
-                  <Plato key={p.id} producto={p} menu={menu} />
-                ))}
-              </ul>
-            </section>
-          ))}
-      </main>
+          {secciones.length > 0 && (
+            <Carta secciones={secciones} alAbrir={(id, origen) => setAbierto({ id, origen })} />
+          )}
+        </>
+      )}
+      {menu && abierto && producto && (
+        <Detalle
+          key={producto.id}
+          producto={producto}
+          menu={menu}
+          origen={abierto.origen}
+          alCerrar={() => setAbierto(null)}
+        />
+      )}
     </>
+  )
+}
+
+const irA = (id: string) =>
+  document
+    .getElementById(`c-${id}`)
+    ?.scrollIntoView({ behavior: conMovimiento() ? 'smooth' : 'auto' })
+
+/** El letrero del local. Se queda quieto mientras la carta sube y lo cubre. */
+function Portada({ negocio, secciones }: { negocio: Negocio | null; secciones: Seccion[] }) {
+  const ref = useRef<HTMLElement>(null)
+  const nombre = negocio?.nombre || 'Menú'
+
+  useGSAP(
+    () => {
+      if (!conMovimiento()) return
+      const letras = SplitText.create('h1', { type: 'words,chars', aria: 'none' })
+      gsap
+        .timeline({ defaults: { ease: 'expo.out' } })
+        .from(letras.chars, {
+          opacity: 0,
+          yPercent: 45,
+          rotation: 8,
+          duration: 0.7,
+          stagger: 0.028,
+        })
+        .from('[data-entra]', { opacity: 0, y: 18, duration: 0.5, stagger: 0.07 }, '-=0.55')
+      gsap.to('[data-letrero]', {
+        scale: 0.86,
+        opacity: 0.15,
+        yPercent: -8,
+        ease: 'none',
+        scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true },
+      })
+    },
+    { scope: ref, dependencies: [nombre], revertOnUpdate: true },
+  )
+
+  return (
+    <header
+      ref={ref}
+      className="madera sticky top-0 flex min-h-svh flex-col overflow-hidden text-crema"
+    >
+      <div data-letrero className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-10 pb-10">
+        {negocio?.logo && (
+          <img
+            data-entra
+            src={negocio.logo}
+            alt=""
+            className="sello mb-6 size-24 self-start object-cover"
+          />
+        )}
+        <h1
+          aria-label={nombre}
+          className="my-auto pb-8 font-letrero text-[clamp(4.2rem,21vw,10rem)] leading-[0.92] font-bold text-balance"
+        >
+          {nombre}
+        </h1>
+        {secciones.length > 0 && (
+          <nav aria-label="Ir a una categoría">
+            {secciones.map(({ categoria }) => (
+              <button
+                key={categoria.id}
+                data-entra
+                type="button"
+                onClick={() => irA(categoria.id)}
+                className="flex min-h-13 w-full items-center justify-between gap-4 text-left text-3xl font-extrabold text-trigo-claro hover:text-trigo"
+              >
+                {categoria.nombre}
+                <ArrowDown className="size-6 shrink-0 text-trigo" aria-hidden />
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
+    </header>
+  )
+}
+
+function Carta({ secciones, alAbrir }: { secciones: Seccion[]; alAbrir: Abrir }) {
+  const ref = useRef<HTMLElement>(null)
+  // Un cambio de precio no repite las entradas; solo un producto nuevo o quitado.
+  const ids = secciones.flatMap((s) => s.productos.map((p) => p.id)).join()
+
+  useGSAP(
+    () => {
+      if (!conMovimiento()) return
+      gsap.set('[data-plato]', { opacity: 0, y: 28 })
+      ScrollTrigger.batch('[data-plato]', {
+        start: 'top 92%',
+        once: true,
+        onEnter: (platos) =>
+          gsap.to(platos, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08 }),
+      })
+      gsap.utils.toArray<HTMLElement>('[data-titulo]').forEach((titulo) =>
+        gsap.from(titulo, {
+          scale: 1.45,
+          transformOrigin: 'left bottom',
+          ease: 'none',
+          scrollTrigger: { trigger: titulo, start: 'top 95%', end: 'top 45%', scrub: true },
+        }),
+      )
+      ScrollTrigger.refresh()
+    },
+    { scope: ref, dependencies: [ids], revertOnUpdate: true },
+  )
+
+  return (
+    <main ref={ref} className="relative z-10">
+      <Indice secciones={secciones} />
+      {secciones.map(({ categoria, productos }, i) => (
+        <section
+          key={categoria.id}
+          id={`c-${categoria.id}`}
+          aria-labelledby={`t-${categoria.id}`}
+          className={`${i ? 'borde-repulgue' : ''} ${TONOS[i % TONOS.length]} scroll-mt-15 bg-(--fondo) text-(--texto) ${i === secciones.length - 1 ? 'min-h-[80svh] pb-24' : 'pb-16'}`}
+        >
+          <div className="mx-auto max-w-4xl overflow-x-clip px-6">
+            <h2
+              id={`t-${categoria.id}`}
+              data-titulo
+              className="w-fit max-w-full pt-12 pb-4 font-letrero text-[clamp(2.8rem,13vw,4.5rem)] leading-none font-bold"
+            >
+              {categoria.nombre}
+            </h2>
+            <ul className="grid gap-x-12 md:grid-cols-2">
+              {productos.map((p) => (
+                <Plato key={p.id} producto={p} alAbrir={alAbrir} />
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+    </main>
   )
 }
 
 function Indice({ secciones }: { secciones: Seccion[] }) {
   const [actual, setActual] = useState(secciones[0]!.categoria.id)
   const barra = useRef<HTMLDivElement>(null)
+  const marca = useRef<HTMLSpanElement>(null)
   const ids = secciones.map((s) => s.categoria.id).join()
 
   useEffect(() => {
@@ -91,85 +221,80 @@ function Indice({ secciones }: { secciones: Seccion[] }) {
     return () => vigia.disconnect()
   }, [ids])
 
-  useEffect(() => {
-    const enlace = barra.current?.querySelector<HTMLElement>('[aria-current]')
-    if (enlace && barra.current)
-      barra.current.scrollTo({ left: enlace.offsetLeft - 20, behavior: 'smooth' })
-  }, [actual])
+  useGSAP(
+    () => {
+      const enlace = barra.current?.querySelector<HTMLElement>('[aria-current]')
+      if (!enlace) return
+      gsap.to(marca.current, {
+        x: enlace.offsetLeft,
+        width: enlace.offsetWidth,
+        duration: conMovimiento() ? 0.45 : 0,
+        ease: 'expo.out',
+      })
+      barra.current!.scrollTo({ left: enlace.offsetLeft - 24, behavior: 'smooth' })
+    },
+    { dependencies: [actual, ids] },
+  )
 
   return (
-    <nav aria-label="Categorías" className="sticky top-0 z-10 border-b border-linea bg-crema">
+    <nav aria-label="Categorías" className="madera sticky top-0 z-20">
       <div
         ref={barra}
-        className="relative mx-auto flex max-w-4xl gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]"
+        className="relative mx-auto flex max-w-4xl overflow-x-auto px-3 py-2 [scrollbar-width:none]"
       >
+        <span ref={marca} aria-hidden className="absolute top-2 left-0 h-11 rounded-full bg-trigo" />
         {secciones.map(({ categoria: { id, nombre } }) => (
-          <a
+          <button
             key={id}
-            href={`#c-${id}`}
+            type="button"
+            onClick={() => irA(id)}
             aria-current={id === actual ? 'true' : undefined}
-            className="flex min-h-11 items-center rounded-full px-4 font-bold whitespace-nowrap text-corteza aria-[current]:bg-trigo aria-[current]:text-cacao"
+            className="relative min-h-11 rounded-full px-4 font-extrabold whitespace-nowrap text-trigo-claro transition-colors aria-[current]:text-cacao"
           >
             {nombre}
-          </a>
+          </button>
         ))}
       </div>
     </nav>
   )
 }
 
-function Plato({ producto: p, menu }: { producto: Producto; menu: Menu }) {
-  const adiciones = adicionesDe(p, menu)
+function Plato({ producto: p, alAbrir }: { producto: Producto; alAbrir: Abrir }) {
   return (
-    <li className="flex gap-4 border-b border-linea py-5">
-      <Foto
-        producto={p}
-        className={`size-24 rounded-full ${p.agotado ? 'opacity-60 grayscale' : ''}`}
-      />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className={`text-lg leading-snug font-extrabold ${p.agotado ? 'text-corteza' : ''}`}>
-            {p.nombre}
-          </h3>
-          {!p.tamanos.length && (
-            <p className="text-lg font-extrabold tabular-nums">{dinero(p.precio)}</p>
-          )}
-        </div>
-        {p.agotado && (
-          <p className="my-1 inline-block rounded-full bg-tomate-claro px-3 py-0.5 text-sm font-bold text-tomate">
-            Agotado por ahora
-          </p>
+    <li data-plato className="border-b border-(--linea)">
+      <button
+        type="button"
+        onClick={(e) => alAbrir(p.id, e.currentTarget.getBoundingClientRect())}
+        className="block w-full py-6 text-left transition-transform active:scale-[0.98]"
+      >
+        {!!p.fotoVersion && (
+          <Foto
+            producto={p}
+            className={`mb-4 aspect-[4/3] w-full rounded-2xl ${p.agotado ? 'grayscale' : ''}`}
+          />
         )}
-        {p.descripcion && <p className="mt-0.5 text-corteza">{p.descripcion}</p>}
-        {p.tamanos.length > 0 && <Precios opciones={p.tamanos} fuerte />}
-        {adiciones.length > 0 && (
-          <details className="group mt-1">
-            <summary className="flex min-h-11 list-none items-center gap-1 font-bold [&::-webkit-details-marker]:hidden">
-              Adiciones
-              <ChevronDown
-                className="size-5 transition-transform group-open:rotate-180"
-                aria-hidden
-              />
-            </summary>
-            <Precios opciones={adiciones} />
-          </details>
-        )}
-      </div>
-    </li>
-  )
-}
-
-function Precios({ opciones, fuerte }: { opciones: Opcion[]; fuerte?: boolean }) {
-  return (
-    <ul className="mt-2 space-y-1">
-      {opciones.map((o) => (
-        <li key={o.id} className="flex justify-between gap-3">
-          <span>{o.nombre}</span>
-          <span className={`tabular-nums ${fuerte ? 'font-extrabold' : 'font-semibold'}`}>
-            {dinero(o.precio)}
+        <span className={`block ${p.agotado ? 'opacity-55' : ''}`}>
+          <span className="flex items-start justify-between gap-4">
+            <span className="text-[1.6rem] leading-[1.1] font-extrabold text-balance">
+              {p.nombre}
+            </span>
+            <span className="shrink-0 text-right">
+              {p.tamanos.length > 1 && (
+                <span className="block text-sm leading-none text-(--suave)">desde</span>
+              )}
+              <span className="text-2xl font-extrabold text-(--precio) tabular-nums">
+                {dinero(precioDesde(p))}
+              </span>
+            </span>
           </span>
-        </li>
-      ))}
-    </ul>
+          {p.descripcion && <span className="mt-2 block text-(--suave)">{p.descripcion}</span>}
+        </span>
+        {p.agotado && (
+          <span className="mt-3 inline-block rounded-full bg-tomate-claro px-3 py-1 text-sm font-bold text-tomate">
+            Agotado por ahora
+          </span>
+        )}
+      </button>
+    </li>
   )
 }
