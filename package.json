@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "test": "vitest run",
-    "crear-admin": "node scripts/crear-admin.mjs"
+    "crear-admin": "node scripts/crear-admin.mjs",
+    "menu": "node scripts/menu.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",

@@ -2,6 +2,7 @@ node_modules/
 dist/
 datos-emulador/
 .env
+claves/
 .env.*
 !.env.example
 *.log

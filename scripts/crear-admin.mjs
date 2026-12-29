@@ -1,9 +1,7 @@
 // Crea un administrador o le cambia la contraseña si ya existe.
-// Sin credenciales de Firebase, trabaja sobre el emulador.
+// Trabaja sobre el emulador, o sobre el Firebase real con --produccion.
 import { createInterface } from 'node:readline/promises'
-import { initializeApp } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
-import { getFirestore } from 'firebase-admin/firestore'
+import { auth, db } from './conexion.mjs'
 
 const consola = createInterface({ input: process.stdin, output: process.stdout })
 const pedir = async (variable, pregunta) =>
@@ -18,10 +16,6 @@ if (!/^[a-z0-9]{3,20}$/.test(usuario) || !nombre || clave.length < 6) {
   console.error('Datos no válidos: usuario de 3 a 20 letras o números, nombre y contraseña de 6 o más.')
   process.exit(1)
 }
-
-initializeApp({ projectId: process.env.VITE_FIREBASE_PROJECT_ID })
-const db = getFirestore()
-const auth = getAuth()
 
 const login = await db.doc(`logins/${usuario}`).get()
 if (login.exists) {
