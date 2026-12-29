@@ -1,0 +1,1 @@
+MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta antes de salir del alcance

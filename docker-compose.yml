@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      VITE_USE_EMULATORS: "true"
+      VITE_FIREBASE_API_KEY: demo-key
+      VITE_FIREBASE_PROJECT_ID: demo-calzone
+      VITE_POLLING: "true"
+      FIRESTORE_EMULATOR_HOST: firebase:8080
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    depends_on:
+      - firebase
+
+  firebase:
+    build:
+      context: docker
+      dockerfile: firebase.Dockerfile
+    ports:
+      - "127.0.0.1:9099:9099"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:9150:9150" # pestaña de solicitudes del panel
+    volumes:
+      - ./firebase.json:/srv/firebase.json:ro
+      - ./firestore.rules:/srv/firestore.rules:ro
+      - ./firestore.indexes.json:/srv/firestore.indexes.json:ro
+      - ./datos-emulador:/datos
+    # Da tiempo a guardar los datos al apagar.
+    init: true
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+
+volumes:
+  node_modules:
