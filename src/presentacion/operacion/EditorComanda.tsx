@@ -36,6 +36,8 @@ export function EditorComanda() {
   const { ejecutar, error } = useAccion()
   const esNueva = id === 'nueva'
   const [abierta, setAbierta] = useState<string | null>(null)
+  // Cambios que trae el cliente para una comanda que ya existe.
+  const propuesta = (useLocation().state as { propuesta?: Linea[] } | null)?.propuesta
 
   useEffect(() => {
     if (esNueva) {
@@ -49,9 +51,10 @@ export function EditorComanda() {
       if (c.estado !== 'abierta')
         throw new ErrorNegocio(`La comanda ${c.numero} ya está ${c.estado}.`)
       cargar(c)
+      if (propuesta) useBorrador.getState().cambiar(propuesta)
       setAbierta(id)
     })
-  }, [id, esNueva, comandas, cargar, iniciar, ejecutar])
+  }, [id, esNueva, comandas, cargar, iniciar, ejecutar, propuesta])
 
   if (!puede(usuario, 'comandas')) return <Navigate to="/operacion" replace />
   if (error)

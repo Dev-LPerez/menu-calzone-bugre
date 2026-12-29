@@ -2,13 +2,16 @@ import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { nuevoId } from '../../aplicacion/id'
+import { ubicarPedido } from '../../aplicacion/recibir'
 import { agregarLinea } from '../../dominio/comanda'
 import { descifrarLista, lineaDeEleccion } from '../../dominio/lista'
-import { ErrorNegocio, type Linea } from '../../dominio/modelo'
+import { ErrorNegocio, type Comanda, type Linea } from '../../dominio/modelo'
+import { aplicarPedido, diferencias, textoDiferencia } from '../../dominio/pedido'
 import { puede } from '../../dominio/usuarios'
 import { Aviso, Boton, BotonIcono, Campo, Encabezado } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
+import { avisar } from './avisos'
 import { useBorrador } from './borrador'
 import { Escaner } from './Escaner'
 import { useUsuario } from './sesion'
@@ -17,7 +20,7 @@ import { useUsuario } from './sesion'
 export function Recibir() {
   const usuario = useUsuario()
   const { menu } = useDatos()
-  const { listas } = useServicios()
+  const { listas, comandas } = useServicios()
   const { hash } = useLocation()
   const ir = useNavigate()
   const { ejecutar, ocupado, error } = useAccion()
@@ -28,23 +31,46 @@ export function Recibir() {
   const borrador = useBorrador((s) => s.pedido)
   const hayOtro = !!borrador && borrador.numero === null && borrador.lineas.length > 0
 
-  const abrir = (datos: string) => {
-    const { elecciones, perdidas } = descifrarLista(datos, menu, nuevoId)
+  // La comanda que ya salió de este pedido y lo que cambiaría en ella.
+  const [cambios, setCambios] = useState<{ comanda: Comanda; lineas: Linea[] } | null>(null)
+
+  const irAComanda = (comanda: Comanda, propuesta?: Linea[]) => {
+    useBorrador.getState().limpiar()
+    void ir(`/operacion/comanda/${comanda.id}`, {
+      replace: true,
+      state: { revisar: true, propuesta },
+    })
+  }
+
+  const abrir = async (datos: string) => {
+    const { elecciones, perdidas, pedidoId } = descifrarLista(datos, menu, nuevoId)
     const lineas = elecciones.reduce<Linea[]>((todas, e) => {
       const linea = lineaDeEleccion(e, menu)
       return linea ? agregarLinea(todas, linea) : todas
     }, [])
-    if (!lineas.length) return false
+    if (!lineas.length)
+      throw new ErrorNegocio('Nada de ese pedido está en el menú actual.')
+
+    const { abierta, porCobrar, cobradas } = await ubicarPedido(comandas, pedidoId, lineas)
+    if (abierta) {
+      if (diferencias(abierta.lineas, porCobrar).length === 0) {
+        avisar(`Ese pedido ya está en la comanda ${abierta.numero}`)
+        return irAComanda(abierta)
+      }
+      return setCambios({ comanda: abierta, lineas: porCobrar })
+    }
+    if (!porCobrar.length)
+      throw new ErrorNegocio('Ese pedido ya está cobrado y no trae nada nuevo.')
     const { iniciar, cambiar } = useBorrador.getState()
-    iniciar()
-    cambiar(lineas)
+    iniciar(pedidoId)
+    cambiar(porCobrar)
+    if (cobradas) avisar('Solo lo que falta por cobrar')
     void ir('/operacion/comanda/nueva', { replace: true, state: { revisar: true, perdidas } })
-    return true
   }
 
   // Lo que llega por QR se abre solo, salvo que haya otro pedido a medias.
   useEffect(() => {
-    if (recibido !== null && !hayOtro) void ejecutar(async () => exigir(abrir(recibido)))
+    if (recibido !== null && !hayOtro) void ejecutar(() => abrir(recibido))
   }, [])
 
   if (!puede(usuario, 'comandas')) return <Navigate to="/operacion" replace />
@@ -64,12 +90,38 @@ export function Recibir() {
       </div>
       <div className="max-w-sm space-y-4">
         <Aviso>{error}</Aviso>
-        {recibido !== null && hayOtro ? (
+        {cambios ? (
+          <>
+            <h2 className="text-lg font-extrabold">
+              Ese pedido ya es la comanda {cambios.comanda.numero}
+            </h2>
+            <p>El cliente trae estos cambios. Confírmelos con él:</p>
+            <ul className="divide-y divide-linea border-y border-linea">
+              {diferencias(cambios.comanda.lineas, cambios.lineas).map((d) => (
+                <li key={textoDiferencia(d)} className="py-3 font-bold">
+                  {textoDiferencia(d)}
+                </li>
+              ))}
+            </ul>
+            <Boton
+              className="w-full"
+              onClick={() =>
+                irAComanda(cambios.comanda, aplicarPedido(cambios.comanda.lineas, cambios.lineas))
+              }
+            >
+              Aplicar los cambios
+            </Boton>
+            <Boton variante="secundario" className="w-full" onClick={() => irAComanda(cambios.comanda)}>
+              Dejar la comanda como está
+            </Boton>
+          </>
+        ) : recibido !== null && hayOtro ? (
           <>
             <p>Hay otro pedido sin guardar en este equipo.</p>
             <Boton
               className="w-full"
-              onClick={() => ejecutar(async () => exigir(abrir(recibido)))}
+              ocupado={ocupado}
+              onClick={() => ejecutar(() => abrir(recibido))}
             >
               Reemplazarlo por el del cliente
             </Boton>
@@ -86,7 +138,7 @@ export function Recibir() {
           <Escaner
             alLeer={(datos) => {
               if (hayOtro) setRecibido(datos)
-              else void ejecutar(async () => exigir(abrir(datos)))
+              else void ejecutar(() => abrir(datos))
             }}
           />
           <form
@@ -100,7 +152,7 @@ export function Recibir() {
                     'No hay un pedido con ese código. Pídale al cliente que lo muestre de nuevo.',
                   )
                 if (hayOtro) setRecibido(datos)
-                else exigir(abrir(datos))
+                else await abrir(datos)
               })
             }}
           >
@@ -123,8 +175,4 @@ export function Recibir() {
       </div>
     </>
   )
-}
-
-function exigir(abierto: boolean) {
-  if (!abierto) throw new ErrorNegocio('Nada de ese pedido está en el menú actual.')
 }
