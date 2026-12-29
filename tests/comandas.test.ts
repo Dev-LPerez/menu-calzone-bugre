@@ -1,0 +1,134 @@
+import { assertFails } from '@firebase/rules-unit-testing'
+import { deleteDoc, doc, serverTimestamp, updateDoc, type Firestore } from 'firebase/firestore'
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import type { RepoComandas } from '../src/aplicacion/puertos'
+import type { Linea } from '../src/dominio/modelo'
+import { crearEntorno, dbDe, GENTE, preparar, type Entorno, type Nombre } from './entorno'
+
+// Prueba el repositorio real contra el emulador, con las reglas activas.
+let e: Entorno
+const bases = {} as Record<Nombre, Firestore>
+const repos = {} as Record<Nombre, RepoComandas>
+
+beforeAll(async () => {
+  e = await crearEntorno('demo-comandas')
+  for (const nombre of Object.keys(GENTE) as Nombre[]) {
+    const db = (bases[nombre] = dbDe(e, nombre))
+    vi.resetModules()
+    vi.doMock('../src/infraestructura/firebase', () => ({ db }))
+    repos[nombre] = (await import('../src/infraestructura/repoComandas')).repoComandas
+  }
+})
+beforeEach(() => preparar(e))
+afterAll(() => e?.cleanup())
+
+const linea = (cantidad = 1): Linea => ({
+  id: 'l1',
+  productoId: 'p1',
+  nombre: 'Uno',
+  categoriaId: 'c1',
+  categoria: 'Primera',
+  tamano: null,
+  precio: 10_000,
+  adiciones: [{ id: 'a1', nombre: 'Extra', precio: 1_000 }],
+  cantidad,
+  nota: '',
+})
+const { ana, bea, jefe, sinpermisos } = GENTE
+const crear = (id = 'x') => repos.ana.crear(id, [linea()], 11_000, ana)
+const RANGO = [new Date(Date.now() - 86_400_000), new Date(Date.now() + 86_400_000)] as const
+
+test('un reintento no crea otra comanda ni gasta otro número', async () => {
+  expect(await crear()).toBe(1)
+  expect(await crear()).toBe(1)
+  expect(await crear('y')).toBe(2)
+})
+
+test('un reintento con el pedido cambiado guarda el cambio', async () => {
+  await crear()
+  expect(await repos.ana.crear('x', [linea(2)], 22_000, ana)).toBe(1)
+  expect((await repos.ana.obtener('x'))!.total).toBe(22_000)
+})
+
+test('los números no se repiten con varias meseras a la vez', async () => {
+  const numeros = await Promise.all([
+    crear('a'),
+    repos.bea.crear('b', [linea()], 11_000, bea),
+    crear('c'),
+    repos.bea.crear('d', [linea()], 11_000, bea),
+  ])
+  expect(numeros.sort()).toEqual([1, 2, 3, 4])
+})
+
+test('no deja pisar los cambios de otra persona', async () => {
+  await crear()
+  await repos.ana.editar('x', 1, [linea(2)], 22_000)
+  // Un reintento del mismo cambio sí pasa.
+  await repos.ana.editar('x', 1, [linea(2)], 22_000)
+  await expect(repos.bea.editar('x', 1, [linea(3)], 33_000)).rejects.toThrow('Otra persona')
+  await expect(repos.bea.cerrar('x', 1, 'efectivo', null, bea)).rejects.toThrow('Otra persona')
+})
+
+test('cerrada no se puede cambiar, volver a cerrar, anular ni borrar', async () => {
+  await crear()
+  await repos.bea.cerrar('x', 1, 'transferencia', 'data:foto', bea)
+  await repos.bea.cerrar('x', 1, 'transferencia', 'data:foto', bea)
+  await expect(repos.ana.cerrar('x', 1, 'efectivo', null, ana)).rejects.toThrow('ya está cerrada')
+  await expect(repos.ana.editar('x', 1, [linea(5)], 55_000)).rejects.toThrow('ya está cerrada')
+  await expect(repos.ana.anular('x', 'me equivoqué', ana)).rejects.toThrow('ya está cerrada')
+  await assertFails(updateDoc(doc(bases.jefe, 'comandas/x'), { total: 1 }))
+  await assertFails(deleteDoc(doc(bases.jefe, 'comandas/x')))
+
+  const [c] = await repos.jefe.cerradasEntre(...RANGO)
+  expect(c).toMatchObject({ mesera: ana.nombre, finPor: bea.nombre, tieneComprobante: true })
+  expect(await repos.jefe.comprobante('x')).toBe('data:foto')
+  await assertFails(repos.ana.comprobante('x'))
+})
+
+test('la anulación guarda quién, cuándo y por qué, y la ve el administrador', async () => {
+  await crear()
+  await repos.bea.anular('x', 'El cliente se fue', bea)
+  const { comandas } = await repos.jefe.historial('anulada', ...RANGO)
+  expect(comandas[0]).toMatchObject({
+    estado: 'anulada',
+    finPor: bea.nombre,
+    razon: 'El cliente se fue',
+  })
+  expect(comandas[0]!.fin).toBeInstanceOf(Date)
+  expect(await repos.jefe.cerradasEntre(...RANGO)).toEqual([])
+  await assertFails(repos.ana.historial('anulada', ...RANGO))
+})
+
+test('las reglas exigen razón y no dejan anular a nombre de otra', async () => {
+  await crear()
+  const anulacion = {
+    estado: 'anulada',
+    fin: serverTimestamp(),
+    finPorId: ana.id,
+    finPor: ana.nombre,
+    razon: 'razón válida',
+  }
+  const ref = doc(bases.ana, 'comandas/x')
+  await assertFails(updateDoc(ref, { ...anulacion, razon: '' }))
+  await assertFails(updateDoc(ref, { ...anulacion, finPorId: bea.id, finPor: bea.nombre }))
+  await updateDoc(ref, anulacion)
+})
+
+test('sin permisos no crea, no cobra y no anula', async () => {
+  await crear()
+  await assertFails(repos.sinpermisos.crear('z', [linea()], 11_000, sinpermisos))
+  await assertFails(repos.sinpermisos.cerrar('x', 1, 'efectivo', null, sinpermisos))
+  await assertFails(repos.sinpermisos.anular('x', 'porque sí', sinpermisos))
+})
+
+test('el historial llega por páginas', async () => {
+  for (let i = 0; i < 21; i++) {
+    await repos.jefe.crear(`c${i}`, [linea()], 11_000, jefe)
+    await repos.jefe.cerrar(`c${i}`, 1, 'efectivo', null, jefe)
+  }
+  const primera = await repos.jefe.historial('cerrada', ...RANGO)
+  expect(primera.comandas).toHaveLength(20)
+  const segunda = await repos.jefe.historial('cerrada', ...RANGO, primera.siguiente)
+  expect(segunda.comandas.map((c) => c.numero)).toEqual([1])
+  expect(segunda.siguiente).toBeNull()
+})
