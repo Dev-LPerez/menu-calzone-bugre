@@ -1,6 +1,6 @@
 # Requerimientos: menú digital Calzone del bugre
 
-**Versión inicial (0.5), 28 de diciembre de 2026.** Este documento puede cambiar antes y durante la construcción.
+**Versión 0.6, 28 de diciembre de 2026.** Este documento puede cambiar antes y durante la construcción.
 
 ## Objetivo
 
@@ -20,7 +20,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 
 | Código | Requerimiento |
 | --- | --- |
-| RF01 | El cliente abre el menú escaneando un código QR, sin registrarse. |
+| RF01 | El cliente abre el menú sin registrarse, por su URL o escaneando un código QR que lleva a esa misma URL. |
 | RF02 | El menú muestra los productos organizados por categoría. |
 | RF03 | Cada producto muestra foto, nombre, descripción y precio. |
 | RF04 | Los productos que lo requieran muestran sus tamaños y adiciones con precios. Hay adiciones específicas de un producto y adiciones generales. |
@@ -37,6 +37,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF10 | Consulta las comandas abiertas. |
 | RF11 | Cierra la comanda cuando el cliente paga y registra el medio de pago: efectivo o transferencia. |
 | RF12 | Si el pago es por transferencia, puede adjuntar una foto del comprobante tomada con el celular. Es opcional. |
+| RF27 | Anula una comanda abierta escribiendo la razón. La comanda anulada no cuenta en las ventas. |
 
 ### Panel del administrador
 
@@ -46,9 +47,11 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF14 | Crea, edita y elimina categorías, productos, tamaños y adiciones, y define dónde aplican las adiciones generales. |
 | RF15 | Marca productos como agotados o disponibles. |
 | RF16 | Crea y desactiva usuarios de meseras. |
-| RF17 | Define qué tiene permitido hacer cada mesera. |
+| RF17 | Define qué tiene permitido hacer cada mesera: crear, editar y anular comandas; cerrarlas (cobrar); y marcar productos agotados. |
 | RF18 | Consulta las comandas cerradas con su medio de pago y su comprobante. |
 | RF26 | Cambia la contraseña de una mesera cuando la olvida. La mesera conserva su usuario y su historial. |
+| RF28 | Consulta las comandas anuladas: quién las anuló, fecha, hora y razón. |
+| RF29 | Configura el nombre y el logo del negocio, que se muestran en el menú. Sin logo, se muestra el nombre. |
 
 ### Reportes (solo administrador)
 
@@ -73,7 +76,8 @@ Se calculan sobre las comandas cerradas.
 
 - Cada comanda corresponde a un pedido y tiene un número consecutivo.
 - No se manejan mesas.
-- Una comanda está abierta o cerrada. Se cierra al registrar el pago.
+- Una comanda está abierta, cerrada o anulada. Se cierra al registrar el pago; cerrada o anulada ya no cambia.
+- País Colombia: precios en pesos (COP) sin decimales y hora de Bogotá.
 - Ganancia = precio de venta menos costo. Incluye el tamaño y las adiciones vendidas.
 - Si un producto vendido no tiene costo registrado, el reporte lo avisa, para no mostrar una ganancia inflada.
 
