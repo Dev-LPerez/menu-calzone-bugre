@@ -12,6 +12,7 @@ import { conMovimiento, useAnimacion } from './animacion'
 import { Detalle } from './Detalle'
 import { BarraPedido, MiPedido } from './MiPedido'
 import { useMiPedido } from './estadoPedido'
+import { Registrado } from './Registrado'
 
 /** Cada categoría cambia de ambiente: masa, horno y corteza. */
 const TONOS = ['tono-crema', 'tono-cacao', 'tono-trigo']
@@ -82,6 +83,7 @@ export function MenuCliente() {
           alCerrar={() => setAbierto(null)}
         />
       )}
+      <Registrado />
     </>
   )
 }

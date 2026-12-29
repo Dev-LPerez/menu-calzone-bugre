@@ -64,7 +64,7 @@ export function MiPedido({
   alEditar: (e: Eleccion, origen: DOMRect) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { elecciones, cambiar } = useMiPedido()
+  const { elecciones, cambiar, registro } = useMiPedido()
   const [mostrando, setMostrando] = useState(false)
   const filas = lineasDelPedido(menu)
   const validas = filas.filter(({ linea }) => linea && !agotada(linea, menu))
@@ -164,7 +164,10 @@ export function MiPedido({
                 <Boton
                   className="min-h-13 w-full text-lg"
                   disabled={!lineas.length}
-                  onClick={() => setMostrando(true)}
+                  onClick={() => {
+                    useMiPedido.setState({ mostrado: true })
+                    setMostrando(true)
+                  }}
                 >
                   Mostrar a la mesera
                 </Boton>
@@ -178,7 +181,9 @@ export function MiPedido({
               </>
             )}
             <p className="text-center text-sm text-corteza">
-              Su pedido queda hecho cuando la mesera lo tome.
+              {registro
+                ? `Registrado en la comanda ${registro.numero}. Si cambia algo, muéstrelo otra vez.`
+                : 'Su pedido queda hecho cuando la mesera lo tome.'}
             </p>
           </footer>
         )}
@@ -191,9 +196,9 @@ export function MiPedido({
 function ParaLaMesera({ lineas }: { lineas: Linea[] }) {
   const compartir = useCompartir()
   const conectado = useConexion()
-  const { elecciones, compartida } = useMiPedido()
+  const { elecciones, compartida, pedidoId } = useMiPedido()
   const [fallo, setFallo] = useState(false)
-  const datos = codificarLista(elecciones)
+  const datos = codificarLista(elecciones, pedidoId)
   const vigente =
     compartida?.datos === datos && !vencida(compartida.cuando, Date.now())
       ? compartida.codigo
