@@ -22,6 +22,10 @@ Administrador ────┘                              └─> Cloud Firesto
 | Navegación | React Router | Rutas del menú y de los paneles |
 | Estado | Zustand | Comanda en edición y sesión |
 | Formularios | React Hook Form + Zod | Formularios y validación |
+| Iconos | lucide-react | Iconos SVG |
+| QR | qrcode.react | Código QR con la URL del menú |
+| Letras | Fontsource: Lobster Two y Nunito | Tipografía parecida a la del logo, servida por la propia aplicación |
+| Tareas de administración | firebase-admin | Solo en `scripts/`: crear el administrador y pasar el menú a producción |
 | Fotos | browser-image-compression | Comprimir fotos antes de guardarlas |
 | Acceso | Firebase Auth | Usuarios y contraseñas |
 | Base de datos | Cloud Firestore | Menú, comandas y permisos en tiempo real |
@@ -46,7 +50,7 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 
 ## Inicio de sesión
 
-- La persona escribe solo su usuario. La aplicación lo convierte en un correo interno, por ejemplo `maria@calzone.local`.
+- La persona escribe solo su usuario. La aplicación lo convierte en un correo interno, por ejemplo `maria@operacion.local`.
 - La contraseña tiene mínimo 6 caracteres.
 - No hay recuperación de contraseña por correo, porque ese correo no existe.
 - Si una mesera olvida su contraseña, el administrador le pone una nueva desde el panel (RF26). Por detrás, la aplicación crea una cuenta nueva de Firebase Auth para el mismo usuario y anula la anterior.
@@ -56,14 +60,17 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 
 | Colección | Contenido |
 | --- | --- |
+| `negocio` | Nombre y logo |
 | `categorias` | Nombre y orden |
-| `productos` | Nombre, descripción, foto, categoría, precio, tamaños, adiciones específicas y agotado |
+| `fotos` | Foto de cada producto, separada para cargarla solo cuando aparece en pantalla |
+| `productos` | Nombre, descripción, versión de la foto, categoría, precio, tamaños, adiciones específicas y agotado |
 | `adicionesGenerales` | Nombre, precio y dónde aplican |
 | `comandas` | Consecutivo, productos con su categoría y precios del momento, adiciones, notas, total, estado, medio de pago, mesera, y fecha y hora de creación y de cierre |
 | `costos` | Costo de cada producto, tamaño y adición, con la fecha desde la que rige. Solo administrador |
 | `comprobantes` | Foto de la transferencia, separada de la comanda para que las listas carguen rápido |
 | `usuarios` | Identificador fijo, nombre, rol, permisos y si está activo |
 | `accesos` | Cuenta de acceso vigente de cada usuario |
+| `logins` | Versión de la cuenta de cada nombre de usuario, para saber con qué correo interno entrar |
 | `contadores` | Último número de comanda |
 
 ## Cómo se cumplen los puntos delicados
