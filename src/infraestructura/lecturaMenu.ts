@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore'
 import type { LecturaMenu } from '../aplicacion/puertos'
 import type { AdicionGeneral, Categoria, Negocio, Producto } from '../dominio/modelo'
+import { insistir } from './insistir'
 import { db } from './firebase'
 
 const lista = <T>(s: QuerySnapshot) => s.docs.map((d) => ({ ...d.data(), id: d.id }) as T)
@@ -22,7 +23,7 @@ async function traerFoto(productoId: string, version: number) {
   } catch {
     // No está en el dispositivo.
   }
-  return ((await getDocFromServer(ref)).data()?.datos as string | undefined) ?? null
+  return ((await insistir(() => getDocFromServer(ref))).data()?.datos as string | undefined) ?? null
 }
 
 export const lecturaMenu: LecturaMenu = {

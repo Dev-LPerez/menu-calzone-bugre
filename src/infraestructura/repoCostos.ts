@@ -1,12 +1,13 @@
 import { collection, doc, getDocsFromServer, serverTimestamp } from 'firebase/firestore'
 import type { RepoCostos } from '../aplicacion/puertos'
+import { insistir } from './insistir'
 import { db, escribir } from './firebase'
 
 const costos = collection(db, 'costos')
 
 export const repoCostos: RepoCostos = {
   async listar() {
-    return (await getDocsFromServer(costos)).docs.map((d) => {
+    return (await insistir(() => getDocsFromServer(costos))).docs.map((d) => {
       const { clave, valor, desde } = d.data()
       return { clave, valor, desde: desde.toDate() }
     })

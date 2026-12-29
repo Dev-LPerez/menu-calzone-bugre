@@ -19,6 +19,7 @@ import {
 import type { RepoComandas } from '../aplicacion/puertos'
 import { mismoPedido } from '../dominio/comanda'
 import { ErrorNegocio, type Comanda, type Id, type Linea } from '../dominio/modelo'
+import { insistir } from './insistir'
 import { db } from './firebase'
 
 const POR_PAGINA = 20
@@ -96,7 +97,7 @@ export const repoComandas: RepoComandas = {
     ),
 
   async obtener(id) {
-    const s = await getDocFromServer(doc(comandas, id))
+    const s = await insistir(() => getDocFromServer(doc(comandas, id)))
     return s.exists() ? aComanda(s) : null
   },
 
@@ -181,14 +182,14 @@ export const repoComandas: RepoComandas = {
     }, 2),
 
   async historial(estado, desde, hasta, cursor) {
-    const s = await getDocsFromServer(
+    const s = await insistir(() => getDocsFromServer(
       query(
         comandas,
         ...entre(estado, desde, hasta),
         ...(cursor ? [startAfter(cursor as QueryDocumentSnapshot)] : []),
         limit(POR_PAGINA),
       ),
-    )
+    ))
     return {
       comandas: s.docs.map(aComanda),
       siguiente: s.size === POR_PAGINA ? s.docs[s.size - 1]! : null,
@@ -196,13 +197,13 @@ export const repoComandas: RepoComandas = {
   },
 
   async cerradasEntre(desde, hasta) {
-    return (await getDocsFromServer(query(comandas, ...entre('cerrada', desde, hasta)))).docs.map(
+    return (await insistir(() => getDocsFromServer(query(comandas, ...entre('cerrada', desde, hasta))))).docs.map(
       aComanda,
     )
   },
 
   async comprobante(id) {
-    const s = await getDocFromServer(doc(db, 'comprobantes', id))
+    const s = await insistir(() => getDocFromServer(doc(db, 'comprobantes', id)))
     return (s.data()?.datos as string | undefined) ?? null
   },
 }

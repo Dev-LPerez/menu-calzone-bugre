@@ -11,6 +11,7 @@ import {
 import type { RepoUsuarios } from '../aplicacion/puertos'
 import { ErrorNegocio, type Usuario } from '../dominio/modelo'
 import { correoInterno } from '../dominio/usuarios'
+import { insistir } from './insistir'
 import { crearCuenta } from './auth'
 import { db, escribir } from './firebase'
 
@@ -44,7 +45,7 @@ export const repoUsuarios: RepoUsuarios = {
   async crearMesera(nombre, usuario, clave, permisos) {
     const refLogin = doc(db, 'logins', usuario)
     const ocupado = new ErrorNegocio(`El usuario "${usuario}" ya existe. Elija otro.`)
-    if ((await getDocFromServer(refLogin)).exists()) throw ocupado
+    if ((await insistir(() => getDocFromServer(refLogin))).exists()) throw ocupado
     const { uid, version } = await crearCuentaLibre(usuario, 1, clave)
     const ref = doc(usuarios)
     await runTransaction(db, async (tx) => {
@@ -59,7 +60,7 @@ export const repoUsuarios: RepoUsuarios = {
 
   async cambiarClave({ id, usuario }, clave) {
     const refLogin = doc(db, 'logins', usuario)
-    const actual = (await getDocFromServer(refLogin)).data()?.version ?? 1
+    const actual = (await insistir(() => getDocFromServer(refLogin))).data()?.version ?? 1
     const { uid, version } = await crearCuentaLibre(usuario, actual + 1, clave)
     await runTransaction(db, async (tx) => {
       const anterior = (await tx.get(doc(usuarios, id))).data()?.uid as string

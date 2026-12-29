@@ -4,6 +4,7 @@ import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore'
 import type { Sesion } from '../aplicacion/puertos'
 import { ErrorNegocio, type Usuario } from '../dominio/modelo'
 import { correoInterno, normalizarUsuario, usuarioValido } from '../dominio/usuarios'
+import { insistir } from './insistir'
 import { auth } from './auth'
 import { db } from './firebase'
 
@@ -28,7 +29,7 @@ export const sesion: Sesion = {
       }
       alCambiar({ tipo: 'cargando' })
       try {
-        const acceso = await getDocFromServer(doc(db, 'accesos', cuenta.uid))
+        const acceso = await insistir(() => getDocFromServer(doc(db, 'accesos', cuenta.uid)))
         if (mio !== turno) return
         if (!acceso.exists()) return cerrar('Esta cuenta ya no tiene acceso.')
         dejarUsuario = onSnapshot(
@@ -56,7 +57,7 @@ export const sesion: Sesion = {
   async entrar(texto, clave) {
     const usuario = normalizarUsuario(texto)
     if (!usuarioValido(usuario)) throw new ErrorNegocio(DATOS_INCORRECTOS)
-    const login = await getDocFromServer(doc(db, 'logins', usuario))
+    const login = await insistir(() => getDocFromServer(doc(db, 'logins', usuario)))
     if (!login.exists()) throw new ErrorNegocio(DATOS_INCORRECTOS)
     try {
       await signInWithEmailAndPassword(auth, correoInterno(usuario, login.data().version), clave)
