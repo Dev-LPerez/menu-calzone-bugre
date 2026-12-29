@@ -35,13 +35,13 @@ export function Equipo() {
     <>
       <Encabezado titulo="Equipo">
         <Boton icono={Plus} onClick={() => setCreando(true)}>
-          Nueva mesera
+          Agregar personal
         </Boton>
       </Encabezado>
       <Aviso>{error}</Aviso>
       {!meseras && !error && <Cargando />}
       {meseras?.length === 0 && (
-        <Vacio icono={Users} titulo="Todavía no hay meseras">
+        <Vacio icono={Users} titulo="Todavía no hay personal">
           Cree un usuario para que puedan tomar pedidos desde su celular.
         </Vacio>
       )}
@@ -126,7 +126,7 @@ function NuevaMesera({ alCerrar }: { alCerrar: () => void }) {
   })
   const { errors } = formState
   return (
-    <Hoja titulo="Nueva mesera" alCerrar={alCerrar}>
+    <Hoja titulo="Agregar personal" alCerrar={alCerrar}>
       <form
         noValidate
         className="space-y-4"
@@ -158,7 +158,7 @@ function NuevaMesera({ alCerrar }: { alCerrar: () => void }) {
         </Campo>
         <Aviso>{error}</Aviso>
         <Boton type="submit" ocupado={ocupado} className="w-full">
-          Crear mesera
+          Crear usuario
         </Boton>
       </form>
     </Hoja>

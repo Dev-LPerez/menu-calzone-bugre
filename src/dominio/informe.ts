@@ -126,7 +126,7 @@ export function armarInforme({
     porGrupo('Medio de pago', 'Medio', r.porMedio, 'Comandas'),
     porGrupo('Categorías', 'Categoría', r.porCategoria, 'Unidades'),
     porGrupo('Adiciones', 'Adición', r.adiciones.filter((a) => a.cantidad > 0), 'Unidades'),
-    porGrupo('Meseras', 'Quien tomó el pedido', r.porMesera, 'Comandas'),
+    porGrupo('Personal', 'Quien tomó el pedido', r.porMesera, 'Comandas'),
     tiempo,
     ...(dias.length > 1 ? [porGrupo('Por hora', 'Hora', horas, 'Comandas')] : []),
     ...(dias.length > 1

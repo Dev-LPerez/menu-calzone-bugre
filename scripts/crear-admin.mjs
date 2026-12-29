@@ -22,7 +22,7 @@ if (login.exists) {
   const ref = db.doc(`usuarios/${login.data().usuarioId}`)
   const actual = (await ref.get()).data()
   if (actual.rol !== 'admin') {
-    console.error('Ese usuario es de una mesera. Su contraseña se cambia desde el panel.')
+    console.error('Ese usuario es del personal. Su contraseña se cambia desde el panel.')
     process.exit(1)
   }
   await auth.updateUser(actual.uid, { password: clave })

@@ -359,7 +359,7 @@ function Equipo({ r }: { r: Reporte }) {
         unidad={COMANDAS}
         nota="Un pago combinado se reparte entre los dos"
       />
-      <Barras titulo="Meseras" grupos={r.porMesera} unidad={COMANDAS} nota="Quien tomó el pedido" />
+      <Barras titulo="Personal" grupos={r.porMesera} unidad={COMANDAS} nota="Quien tomó el pedido" />
       <Barras titulo="Día de la semana" grupos={r.porDia} unidad={COMANDAS} />
       <Barras
         titulo="Hora"

@@ -16,8 +16,8 @@
 - **1. Base:** capas de `docs/stack.md`, colores y letras del logo, inicio de sesión en `/operacion` y reglas de Firestore. El primer administrador se crea con `npm run crear-admin`.
 - **2. Administración del menú:** categorías con orden, productos con tamaños y adiciones, adiciones generales por categoría o producto, fotos comprimidas, nombre, logo y QR.
 - **3. Menú del cliente:** se actualiza en vivo, carga las fotos al bajar y queda en la caché del dispositivo.
-- **4. Comandas:** crear, editar, cobrar y anular con razón. Las pruebas encontraron que dos meseras guardando a la vez podían recibir un rechazo; ahora se reintenta con el número siguiente.
-- **5. Equipo e historial:** permisos por mesera, desactivación y cambio de contraseña inmediatos, comandas cerradas y anuladas por fecha y por páginas.
+- **4. Comandas:** crear, editar, cobrar y anular con razón. Las pruebas encontraron que dos personas del personal guardando a la vez podían recibir un rechazo; ahora se reintenta con el número siguiente.
+- **5. Equipo e historial:** permisos por persona, desactivación y cambio de contraseña inmediatos, comandas cerradas y anuladas por fecha y por páginas.
 - **6. Costos y reportes:** costos con fecha, ganancia y margen, con aviso de lo vendido sin costo.
 - **7. Publicación:** `netlify.toml`, guía en el `README.md` y script para pasar el menú a producción. Sin probar contra cuentas reales.
 
@@ -35,12 +35,12 @@
 - Operación: las comandas salen y se acomodan, el total rueda, avisos al guardar, cobrar y anular, hojas que se cierran arrastrando y barras de reportes que crecen.
 - Verificado: 31 pruebas y 46 casos de uso en navegador; teclado, arrastre y movimiento reducido.
 - Carga en 4G simulada, primera visita: 1,7 s en celular normal, igual que antes; en uno cuatro veces más lento, entre 3,8 y 4,5 s (antes 4,0 a 4,3 s). La meta de 3 s no se cumple en ese último caso, ni antes ni ahora.
-- Observado una vez en cuatro corridas completas: el ingreso de la mesera se quedó cargando. No se repitió en tres corridas ni en 15 entradas seguidas; sin causa identificada.
+- Observado una vez en cuatro corridas completas: el ingreso del personal se quedó cargando. No se repitió en tres corridas ni en 15 entradas seguidas; sin causa identificada.
 
 ## Mi pedido, QR y código (2026-12-29, rama `rediseno-menu`)
 
 - El cliente arma su pedido (RF31) y lo muestra como lista, QR y código de 4 números (RF32).
-- La mesera lo recibe como comanda nueva sin guardar y la confirma de voz (RF33).
+- El personal lo recibe como comanda nueva sin guardar y la confirma de voz (RF33).
 - Verificado: 37 pruebas, incluidas las reglas de las listas, y 51 casos de uso en navegador. El escaneo con la cámara de un celular real no se ha probado.
 - Pendiente de seguridad anotado en `CLAUDE.md`.
 

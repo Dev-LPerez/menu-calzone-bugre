@@ -4,15 +4,15 @@
 
 ## Objetivo
 
-Construir un MVP con un menú digital dinámico para el punto físico. El cliente consulta el menú desde su celular, la mesera registra el pedido en una comanda y el dueño administra el negocio y consulta sus ventas y la ganancia de sus productos.
+Construir un MVP con un menú digital dinámico para el punto físico. El cliente consulta el menú desde su celular, el personal registra el pedido en una comanda y el dueño administra el negocio y consulta sus ventas y la ganancia de sus productos.
 
 ## Roles
 
 | Rol | Acceso | Qué hace |
 | --- | --- | --- |
 | Cliente | Código QR, sin registro | Consulta el menú |
-| Mesera | Usuario y contraseña | Registra y cierra comandas |
-| Administrador o dueño | Usuario y contraseña | Hace todo lo de la mesera, administra el negocio y consulta reportes y ganancias |
+| Personal | Usuario y contraseña | Registra y cierra comandas |
+| Administrador o dueño | Usuario y contraseña | Hace todo lo del personal, administra el negocio y consulta reportes y ganancias |
 
 ## Requerimientos funcionales
 
@@ -27,11 +27,11 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF05 | Los productos agotados aparecen marcados. |
 | RF30 | El cliente abre un producto, elige tamaño y adiciones y ve cuánto le sale. |
 | RF31 | El cliente arma "Mi pedido" con varios productos y ve el total. Se guarda en su celular por 3 horas. |
-| RF32 | El cliente muestra su pedido a la mesera como lista, QR y código de 4 números. El QR lleva solo los datos del pedido, sin direcciones: se lee desde "Escanear QR". |
-| RF33 | La mesera recibe el pedido por QR o código como comanda nueva, lo ajusta y la guarda. |
-| RF34 | Cuando la mesera guarda la comanda, el cliente ve que su pedido quedó registrado; sin internet, al recuperarlo. |
+| RF32 | El cliente muestra su pedido al personal como lista, QR y código de 4 números. El QR lleva solo los datos del pedido, sin direcciones: se lee desde "Escanear QR". |
+| RF33 | El personal recibe el pedido por QR o código como comanda nueva, lo ajusta y la guarda. |
+| RF34 | Cuando el personal guarda la comanda, el cliente ve que su pedido quedó registrado; sin internet, al recuperarlo. |
 | RF35 | El cliente cambia tamaño, adiciones, cantidad y nota desde "Mi pedido". |
-| RF36 | Un pedido ya registrado no se duplica: se muestran las diferencias y la mesera confirma. Si ya se cobró, solo entra lo que falta. |
+| RF36 | Un pedido ya registrado no se duplica: se muestran las diferencias y el personal confirma. Si ya se cobró, solo entra lo que falta. |
 | RF37 | La comanda admite un identificador opcional de texto libre ("Mesa 4", "Joven de gorra"). |
 | RF38 | El administrador marca productos como recomendados; el menú los destaca. |
 | RF39 | El administrador pone un descuento por producto; el cliente ve el precio anterior tachado y el nuevo. |
@@ -41,11 +41,11 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF46 | Descarga el informe del período en PDF (cifras, gráficos y tablas) o en Excel con gráficos editables. |
 | RF40 | El reporte compara con el período anterior a la misma hora, grafica cuándo se vendió y resume lo que conviene decidir. |
 
-### Panel de la mesera
+### Panel del personal
 
 | Código | Requerimiento |
 | --- | --- |
-| RF06 | La mesera entra con usuario y contraseña. |
+| RF06 | El personal entra con usuario y contraseña. |
 | RF07 | Ve el mismo menú y la misma disponibilidad que el cliente. |
 | RF08 | Crea una comanda con productos, tamaños, adiciones, cantidades y notas. |
 | RF09 | Edita una comanda abierta y ve el total actualizado. |
@@ -61,14 +61,14 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 
 | Código | Requerimiento |
 | --- | --- |
-| RF13 | Puede hacer todo lo que hace la mesera. |
+| RF13 | Puede hacer todo lo que hace el personal. |
 | RF14 | Crea, edita y elimina categorías, productos, tamaños y adiciones, y define dónde aplican las adiciones generales. |
 | RF15 | Marca productos como agotados o disponibles. |
-| RF16 | Crea y desactiva usuarios de meseras. |
-| RF17 | Define qué tiene permitido hacer cada mesera: crear, editar y anular comandas; cerrarlas (cobrar); y marcar productos agotados. |
+| RF16 | Crea y desactiva usuarios del personal. |
+| RF17 | Define qué tiene permitido hacer cada persona del personal: crear, editar y anular comandas; cerrarlas (cobrar); y marcar productos agotados. |
 | RF45 | Corrige una comanda cobrada (medio de pago, productos y cantidades, o anularla) con una nota obligatoria. |
 | RF18 | Consulta las comandas cerradas con su medio de pago y su comprobante. |
-| RF26 | Cambia la contraseña de una mesera cuando la olvida. La mesera conserva su usuario y su historial. |
+| RF26 | Cambia la contraseña de una persona del personal cuando la olvida. Conserva su usuario y su historial. |
 | RF28 | Consulta las comandas anuladas: quién las anuló, fecha, hora y razón. |
 | RF29 | Configura el nombre y el logo del negocio, que se muestran en el menú. Sin logo, se muestra el nombre. |
 
@@ -81,7 +81,7 @@ Se calculan sobre las comandas cerradas.
 | RF19 | Ve las ventas totales, el número de comandas y el ticket promedio por día, semana, mes o rango de fechas. |
 | RF20 | Ve los productos y las adiciones más y menos vendidos. |
 | RF21 | Ve las ventas por medio de pago. |
-| RF22 | Ve las ventas por categoría y por mesera. |
+| RF22 | Ve las ventas por categoría y por persona. |
 | RF23 | Ve las ventas por hora y por día de la semana. |
 
 ### Costos y ganancias (solo administrador)
@@ -130,7 +130,7 @@ El objetivo es que repetir una acción, por un doble toque o una mala conexión,
 | --- | --- |
 | RNF11 | Los permisos se validan en las reglas de Firestore, no solo en la pantalla. |
 | RNF12 | Las contraseñas las maneja Firebase Auth y nunca quedan en el código. |
-| RNF16 | Solo el administrador puede leer costos y ganancias. Ni el menú público ni las meseras reciben esos datos. |
+| RNF16 | Solo el administrador puede leer costos y ganancias. Ni el menú público ni el personal recibe esos datos. |
 
 ### Uso, conexión y costo
 

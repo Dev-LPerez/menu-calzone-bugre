@@ -4,11 +4,11 @@
 
 ## Arquitectura
 
-Una sola aplicación frontend conectada directamente a Firebase, sin servidor propio. Los paneles de la mesera y del administrador se cargan aparte, para que el cliente solo descargue el menú.
+Una sola aplicación frontend conectada directamente a Firebase, sin servidor propio. Los paneles del personal y del administrador se cargan aparte, para que el cliente solo descargue el menú.
 
 ```text
 Cliente (QR) ─────┐
-Mesera ───────────┼──> Aplicación web en Netlify ──> Firebase Auth
+Personal ─────────┼──> Aplicación web en Netlify ──> Firebase Auth
 Administrador ────┘                              └─> Cloud Firestore (NoSQL)
 ```
 
@@ -57,8 +57,8 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 - La persona escribe solo su usuario. La aplicación lo convierte en un correo interno, por ejemplo `maria@operacion.local`.
 - La contraseña tiene mínimo 6 caracteres.
 - No hay recuperación de contraseña por correo, porque ese correo no existe.
-- Si una mesera olvida su contraseña, el administrador le pone una nueva desde el panel (RF26). Por detrás, la aplicación crea una cuenta nueva de Firebase Auth para el mismo usuario y anula la anterior.
-- Cada mesera tiene un identificador fijo, distinto de su cuenta de acceso. Las comandas se guardan con ese identificador, así que su historial no se pierde.
+- Si alguien del personal olvida su contraseña, el administrador le pone una nueva desde el panel (RF26). Por detrás, la aplicación crea una cuenta nueva de Firebase Auth para el mismo usuario y anula la anterior.
+- Cada persona del personal tiene un identificador fijo, distinto de su cuenta de acceso. Las comandas se guardan con ese identificador, así que su historial no se pierde.
 
 ## Datos en Firestore (propuesta)
 
@@ -69,7 +69,7 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 | `fotos` | Foto de cada producto, separada para cargarla solo cuando aparece en pantalla |
 | `productos` | Nombre, descripción, versión de la foto, categoría, precio, tamaños, adiciones específicas y agotado |
 | `adicionesGenerales` | Nombre, precio y dónde aplican |
-| `comandas` | Consecutivo, productos con su categoría y precios del momento, adiciones, notas, total, estado, medio de pago, mesera, y fecha y hora de creación y de cierre |
+| `comandas` | Consecutivo, productos con su categoría y precios del momento, adiciones, notas, total, estado, medio de pago, quién la tomó, y fecha y hora de creación y de cierre |
 | `costos` | Costo de cada producto, tamaño y adición, con la fecha desde la que rige. Solo administrador |
 | `comprobantes` | Foto de la transferencia, separada de la comanda para que las listas carguen rápido |
 | `recibos` | Constancia de que un pedido de cliente ya es comanda; la lee su celular y sirve para no duplicar |
@@ -84,10 +84,10 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 - **Comandas cerradas (RNF08):** las reglas de Firestore rechazan cambios posteriores al cierre, salvo la corrección del administrador, que exige crear a la vez su constancia en `comandas/{id}/correcciones`.
 - **Sin conexión (RNF14):** la caché sirve para consultar el menú y solo la usa el menú público; `/operacion` trabaja en memoria para no depender de otras pestañas. La aplicación bloquea guardar y cerrar para que no queden cambios pendientes sin avisar.
 - **Reportes (RF19 a RF23 y RF25):** se calculan en la aplicación al leer las comandas cerradas del rango elegido, sin otro servicio. Cada comanda leída cuenta como una lectura: un mes con 100 comandas diarias gasta unas 3.000 de las 50.000 del día. Por eso se consultan a pedido y no en tiempo real.
-- **Dos personas a la vez (RNF09):** si dos meseras guardan al mismo tiempo, la aplicación relee el contador y repite la transacción con el número siguiente.
+- **Dos personas a la vez (RNF09):** si dos personas guardan al mismo tiempo, la aplicación relee el contador y repite la transacción con el número siguiente.
 - **Límite conocido:** las reglas de Firestore no pueden sumar los productos de una comanda, así que no comprueban que el total coincida. Lo calcula la aplicación. Una usuaria con conocimientos técnicos podría enviar otro total, y quedaría a su nombre.
 - **Costos privados (RNF16):** Firestore entrega documentos completos y no puede ocultar un solo campo. Por eso los costos van en su propia colección y nunca dentro de `productos` ni de `comandas`.
-- **Costo del momento (RNF10):** la mesera crea la comanda, pero no puede leer los costos, así que la comanda no los guarda. Cuando el dueño cambia un costo, se agrega un registro nuevo con su fecha y el anterior se conserva. El reporte toma el costo que regía al crear la comanda.
+- **Costo del momento (RNF10):** el personal crea la comanda, pero no puede leer los costos, así que la comanda no los guarda. Cuando el dueño cambia un costo, se agrega un registro nuevo con su fecha y el anterior se conserva. El reporte toma el costo que regía al crear la comanda.
 
 ## Límites de los planes gratuitos
 

@@ -191,7 +191,7 @@ export function MiPedido({
                     setMostrando(true)
                   }}
                 >
-                  Mostrar a la mesera
+                  Mostrar al personal
                 </Boton>
                 <button
                   type="button"
@@ -205,7 +205,7 @@ export function MiPedido({
             <p className="text-center text-sm text-corteza">
               {registro
                 ? `Registrado en la comanda ${registro.numero}. Si cambia algo, muéstrelo otra vez.`
-                : 'Su pedido queda hecho cuando la mesera lo tome.'}
+                : 'Su pedido queda hecho cuando el personal lo tome.'}
             </p>
           </footer>
         )}
@@ -280,7 +280,7 @@ function ParaLaMesera({ lineas }: { lineas: Linea[] }) {
         ) : (
           <p className="text-corteza">
             {!conectado || fallo
-              ? 'Sin código por ahora. La mesera puede escanear el QR o leer la lista.'
+              ? 'Sin código por ahora. El personal puede escanear el QR o leer la lista.'
               : 'Pidiendo un código...'}
           </p>
         )}

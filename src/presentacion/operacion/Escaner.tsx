@@ -11,7 +11,7 @@ const seRecargo = sessionStorage.getItem(ESPERANDO_FOTO) !== null
 sessionStorage.removeItem(ESPERANDO_FOTO)
 const FOTO_PERDIDA =
   'La página se recargó y no llegó la foto. Inténtelo otra vez o use el código.'
-const OTRO_QR = 'Ese QR no es un pedido. Pídale al cliente que toque "Mostrar a la mesera".'
+const OTRO_QR = 'Ese QR no es un pedido. Pídale al cliente que toque "Mostrar al personal".'
 
 /** El navegador solo presta la cámara en vivo a páginas con https. */
 const hayVideo = () => window.isSecureContext && !!navigator.mediaDevices?.getUserMedia

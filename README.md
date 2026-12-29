@@ -18,7 +18,7 @@ archivo del proyecto. Repetirlo con el mismo usuario le cambia la contraseña.
 | Qué | Dirección |
 | --- | --- |
 | Menú del cliente | http://localhost:5173 |
-| Meseras y administrador | http://localhost:5173/operacion |
+| Personal y administrador | http://localhost:5173/operacion |
 | Panel del emulador | http://localhost:4000 |
 
 La base empieza vacía. Orden sugerido: Negocio y QR, Categorías, Productos, Adiciones, Costos,
