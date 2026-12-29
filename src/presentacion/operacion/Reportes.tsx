@@ -217,7 +217,7 @@ function Resumen({ r, rango }: { r: Reporte; rango: Rango }) {
           {sinVender.length > 0 && (
             <Hallazgo
               que="Sin vender en estas fechas"
-              cual={plural(sinVender.length, 'plato', 'platos')}
+              cual={plural(sinVender.length, 'producto', 'productos')}
               dato={sinVender
                 .slice(0, 3)
                 .map((p) => p.nombre)

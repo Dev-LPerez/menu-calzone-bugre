@@ -27,7 +27,7 @@ export function Barras({
         {grupos.map((g) => (
           <li key={g.id} title={`${g.nombre}: ${dinero(g.ventas)}, ${cuenta(g)}`}>
             <div className="flex justify-between gap-3">
-              <span className="min-w-0 truncate">{g.nombre}</span>
+              <span className="min-w-0">{g.nombre}</span>
               <span className="shrink-0 tabular-nums">
                 <strong>{medida === 'ventas' ? dinero(g.ventas) : cuenta(g)}</strong>
                 <span className="ml-2 text-sm text-corteza">

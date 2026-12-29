@@ -59,6 +59,12 @@ const productoVacio = (id: string, nombre: string): GrupoProducto => ({
   ganancia: 0,
 })
 
+/** Cada tamaño se mide como un producto aparte. */
+const claveVendido = (productoId: string, tamano: { id: string } | null) =>
+  tamano ? `${productoId}:${tamano.id}` : productoId
+const nombreVendido = (nombre: string, tamano: { nombre: string } | null) =>
+  tamano ? `${nombre} (${tamano.nombre})` : nombre
+
 const porVentas = (mapa: Map<string, Grupo>) => [...mapa.values()].sort((a, b) => b.ventas - a.ventas)
 const porCantidad = <T extends Grupo>(mapa: Map<string, T>) =>
   [...mapa.values()].sort((a, b) => b.cantidad - a.cantidad || b.ventas - a.ventas)
@@ -69,7 +75,15 @@ export function generarReporte(
   menu: Menu,
 ): Reporte {
   const costos = agruparCostos(registros)
-  const productos = new Map(menu.productos.map((p) => [p.id, productoVacio(p.id, p.nombre)]))
+  const productos = new Map(
+    menu.productos
+      .flatMap((p) =>
+        (p.tamanos.length ? p.tamanos : [null]).map((t) =>
+          productoVacio(claveVendido(p.id, t), nombreVendido(p.nombre, t)),
+        ),
+      )
+      .map((g) => [g.id, g]),
+  )
   const adiciones = new Map(
     [
       ...menu.adiciones,
@@ -103,8 +117,9 @@ export function generarReporte(
 
     for (const l of c.lineas) {
       const vendido = totalLinea(l)
-      const producto = obtener(productos, l.productoId, () =>
-        productoVacio(l.productoId, l.nombre),
+      const clave = claveVendido(l.productoId, l.tamano)
+      const producto = obtener(productos, clave, () =>
+        productoVacio(clave, nombreVendido(l.nombre, l.tamano)),
       )
       sumar(producto, vendido, l.cantidad)
       sumar(
