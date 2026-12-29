@@ -29,7 +29,9 @@ export const db = initializeFirestore(app, {
     ? persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     : memoryLocalCache(),
 })
-if (usarEmulador) connectFirestoreEmulator(db, hostEmulador, 8080)
+// Otro puerto sirve para probar contra un emulador aparte, sin tocar los datos.
+if (usarEmulador)
+  connectFirestoreEmulator(db, hostEmulador, Number(env.VITE_PUERTO_FIRESTORE ?? 8080))
 
 /** Una transacción falla sin conexión en vez de dejar el cambio pendiente (RNF14). */
 export const escribir = (cambios: (tx: Transaction) => void) =>

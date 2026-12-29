@@ -10,7 +10,7 @@ import {
 import { app, hostEmulador, opciones, usarEmulador } from './firebase'
 
 const conectar = (a: Auth) => {
-  if (usarEmulador) connectAuthEmulator(a, `http://${hostEmulador}:9099`, { disableWarnings: true })
+  if (usarEmulador) connectAuthEmulator(a, `http://${hostEmulador}:${import.meta.env.VITE_PUERTO_AUTH ?? 9099}`, { disableWarnings: true })
   return a
 }
 
