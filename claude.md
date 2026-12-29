@@ -36,10 +36,12 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - El primer administrador se crea con un comando que recibe usuario y contraseña, sin guardarlos en archivos.
 - El panel genera el QR con la URL del menú.
 - Dejar un script para pasar el menú del emulador al Firebase real.
+- Seguridad del código de pedido (`listas`): es lo único que se escribe sin iniciar sesión, así que alguien malintencionado puede crear listas basura, gastar cuota y ocupar códigos. Al conectar Firebase, activar App Check y revisar el límite. También falta borrar las listas vencidas (política TTL sobre `creada`).
 
 ## Rediseño (2026-12-29, hecho en la rama `rediseno-menu`, falta que se apruebe para pasarlo a `main`)
 
 - Skill `taste-skill`, en la rama `rediseno-menu`. Si choca con estas reglas, mandan estas.
 - La experiencia debe ser muy buena para el cliente y para quienes operan (mesera y administrador), con animaciones.
-- Menú del cliente: aprobado abrir cada producto, elegir tamaño y adiciones y ver el precio al instante. No envía pedidos ni guarda nada.
+- Menú del cliente: abre cada producto, elige tamaño, adiciones, cantidad y nota, y arma "Mi pedido" (se guarda 3 horas solo en su celular).
+- La mesera lo recibe con el QR (cámara del celular) o con un código de 4 números; se abre como comanda nueva sin guardar, que confirma de voz con el cliente. Nada llega a cocina sin que la mesera guarde.
 - Animaciones: GSAP en el menú del cliente (se descarga aparte, después de mostrar el menú) y Motion en la operación. Respetan "reducir movimiento".

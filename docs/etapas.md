@@ -36,3 +36,10 @@
 - Verificado: 31 pruebas y 46 casos de uso en navegador; teclado, arrastre y movimiento reducido.
 - Carga en 4G simulada, primera visita: 1,7 s en celular normal, igual que antes; en uno cuatro veces más lento, entre 3,8 y 4,5 s (antes 4,0 a 4,3 s). La meta de 3 s no se cumple en ese último caso, ni antes ni ahora.
 - Observado una vez en cuatro corridas completas: el ingreso de la mesera se quedó cargando. No se repitió en tres corridas ni en 15 entradas seguidas; sin causa identificada.
+
+## Mi pedido, QR y código (2026-12-29, rama `rediseno-menu`)
+
+- El cliente arma su pedido (RF31) y lo muestra como lista, QR y código de 4 números (RF32).
+- La mesera lo recibe como comanda nueva sin guardar y la confirma de voz (RF33).
+- Verificado: 37 pruebas, incluidas las reglas de las listas, y 51 casos de uso en navegador. El escaneo con la cámara de un celular real no se ha probado.
+- Pendiente de seguridad anotado en `CLAUDE.md`.

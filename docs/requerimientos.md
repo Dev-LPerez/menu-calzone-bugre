@@ -25,7 +25,10 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF03 | Cada producto muestra foto, nombre, descripción y precio. |
 | RF04 | Los productos que lo requieran muestran sus tamaños y adiciones con precios. Hay adiciones específicas de un producto y adiciones generales. |
 | RF05 | Los productos agotados aparecen marcados. |
-| RF30 | El cliente abre un producto, elige tamaño y adiciones y ve cuánto le sale. No envía pedidos ni se guarda. |
+| RF30 | El cliente abre un producto, elige tamaño y adiciones y ve cuánto le sale. |
+| RF31 | El cliente arma "Mi pedido" con varios productos y ve el total. Se guarda en su celular por 3 horas. |
+| RF32 | El cliente muestra su pedido a la mesera como lista, QR y código de 4 números. |
+| RF33 | La mesera recibe el pedido por QR o código como comanda nueva, lo ajusta y la guarda. |
 
 ### Panel de la mesera
 
