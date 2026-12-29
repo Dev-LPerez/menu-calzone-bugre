@@ -16,6 +16,7 @@ import { SinConexion } from '../componentes/SinConexion'
 import { Aviso, Boton, Cargando, Encabezado } from '../componentes/ui'
 import { ContextoDatos, useDatos, useLectura, useServicios } from '../contexto'
 import { useAccion, useObservado } from '../ganchos'
+import { useBorrador } from './borrador'
 import { Comandas } from './Comandas'
 import { Costos } from './Costos'
 import { EditorComanda } from './EditorComanda'
@@ -54,6 +55,10 @@ export function Operacion() {
     () => servicios.sesion.observar((sesion) => useSesion.setState({ sesion })),
     [servicios],
   )
+  // Un pedido a medias no pasa a la siguiente persona que entre en este equipo.
+  useEffect(() => {
+    if (sesion.tipo === 'fuera') useBorrador.getState().limpiar()
+  }, [sesion.tipo])
   useEffect(() => {
     document.title = ['Operación', negocio.dato?.nombre].filter(Boolean).join(' - ')
   }, [negocio.dato])
