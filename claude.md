@@ -37,8 +37,9 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - El panel genera el QR con la URL del menú.
 - Dejar un script para pasar el menú del emulador al Firebase real.
 
-## Rediseño (acordado el 2026-12-29, pendiente de la orden de empezar)
+## Rediseño (2026-12-29, hecho en la rama `rediseno-menu`, falta que se apruebe para pasarlo a `main`)
 
 - Skill `taste-skill`, en la rama `rediseno-menu`. Si choca con estas reglas, mandan estas.
 - La experiencia debe ser muy buena para el cliente y para quienes operan (mesera y administrador), con animaciones.
 - Menú del cliente: aprobado abrir cada producto, elegir tamaño y adiciones y ver el precio al instante. No envía pedidos ni guarda nada.
+- Animaciones: GSAP en el menú del cliente (se descarga aparte, después de mostrar el menú) y Motion en la operación. Respetan "reducir movimiento".
