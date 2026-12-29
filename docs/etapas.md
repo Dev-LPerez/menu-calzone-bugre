@@ -20,3 +20,9 @@
 - **5. Equipo e historial:** permisos por mesera, desactivación y cambio de contraseña inmediatos, comandas cerradas y anuladas por fecha y por páginas.
 - **6. Costos y reportes:** costos con fecha, ganancia y margen, con aviso de lo vendido sin costo.
 - **7. Publicación:** `netlify.toml`, guía en el `README.md` y script para pasar el menú a producción. Sin probar contra cuentas reales.
+
+## Correcciones tras la primera prueba (2026-12-29)
+
+- Con el menú abierto en otra pestaña, `/operacion` no dejaba entrar hasta recargar. Ahora la operación no comparte la caché guardada.
+- Si fallaba la carga del usuario, los siguientes intentos no hacían nada. Ahora se cierra la cuenta y se puede reintentar.
+- Al cerrar sesión se vuelve a la pantalla inicial y se descarta el pedido a medias.
