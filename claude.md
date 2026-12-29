@@ -50,3 +50,8 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 
 - Confirmación al cliente: cuando la mesera guarda la comanda que recibió por QR o código, el celular del cliente muestra una animación de "su pedido quedó registrado".
 - Identificador de la comanda, opcional y de texto libre, para saber de quién es: "La mesa tal", "Señores de rosado", "Joven de gorra", "Mesa de 6".
+- La confirmación, si el cliente no tiene internet, llega cuando lo recupere.
+- Editar desde "Mi pedido": cambiar tamaño, adiciones y nota sin borrar y volver a armar.
+- Sin duplicados: si el pedido ya tiene comanda registrada, leer de nuevo el QR o el código actualiza esa comanda. Por definir: qué pasa si la mesera ya la había cambiado, o si ya está cobrada o anulada.
+- "Recomendado de la casa": el administrador marca productos para destacarlos.
+- Descuento por producto: el administrador pone el precio y un descuento. El dueño quiere usarlo para anunciar los precios a los que va a subir sin que el cambio sorprenda. Por definir el texto que ve el cliente: tachar un precio que nunca se cobró puede contar como publicidad engañosa (Ley 1480); "Precio de lanzamiento" con el precio que viene logra lo mismo sin ese riesgo.
