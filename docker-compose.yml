@@ -34,6 +34,9 @@ services:
       - "${IP_PUERTOS:-127.0.0.1}:8080:8080"
       - "${IP_PUERTOS:-127.0.0.1}:4000:4000"
       - "${IP_PUERTOS:-127.0.0.1}:9150:9150" # pestaña de solicitudes del panel
+    environment:
+      # Con la memoria por defecto el emulador se queda sin espacio y deja de responder.
+      JAVA_TOOL_OPTIONS: "-Xmx1g"
     volumes:
       - ./firebase.json:/srv/firebase.json:ro
       - ./firestore.rules:/srv/firestore.rules:ro
