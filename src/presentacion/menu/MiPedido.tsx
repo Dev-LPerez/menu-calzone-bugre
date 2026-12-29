@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { contarProductos, resumenLinea, totalComanda, totalLinea } from '../../dominio/comanda'
@@ -10,8 +10,10 @@ import {
   vencida,
   type Eleccion,
 } from '../../dominio/lista'
+import type { Pagada } from '../../aplicacion/puertos'
 import type { Linea, Menu } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
+import { DetalleLineas } from '../componentes/DetalleLineas'
 import { Boton, BotonIcono } from '../componentes/ui'
 import { useCompartir } from '../contexto'
 import { useConexion } from '../ganchos'
@@ -30,12 +32,14 @@ const agotada = (l: Linea, menu: Menu) =>
 
 /** Barra fija con lo que lleva el cliente. */
 export function BarraPedido({ menu, alAbrir }: { menu: Menu; alAbrir: () => void }) {
-  useMiPedido((s) => s.elecciones)
+  const pendientes = useMiPedido((s) => s.elecciones.length)
+  const pagadas = useMiPedido((s) => s.pagadas)
   const lineas = lineasDelPedido(menu).flatMap(({ linea }) =>
     linea && !agotada(linea, menu) ? [linea] : [],
   )
-  if (!useMiPedido.getState().elecciones.length) return null
+  if (!pendientes && !pagadas.length) return null
   const cuantos = contarProductos(lineas)
+  const pagado = pagadas.reduce((suma, p) => suma + p.total, 0)
   return (
     <button
       key={cuantos}
@@ -46,10 +50,13 @@ export function BarraPedido({ menu, alAbrir }: { menu: Menu; alAbrir: () => void
       <span className="text-left leading-tight">
         <span className="block text-lg font-extrabold">Ver mi pedido</span>
         <span className="text-sm text-trigo-claro">
-          {plural(cuantos, 'producto', 'productos')}
+          {pendientes ? plural(cuantos, 'producto', 'productos') : 'Ya pagado'}
         </span>
       </span>
-      <Precio valor={totalComanda(lineas)} className="text-2xl font-extrabold text-trigo" />
+      <Precio
+        valor={pendientes ? totalComanda(lineas) : pagado}
+        className="text-2xl font-extrabold text-trigo"
+      />
     </button>
   )
 }
@@ -64,8 +71,10 @@ export function MiPedido({
   alEditar: (e: Eleccion, origen: DOMRect) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { elecciones, cambiar, registro } = useMiPedido()
-  const [mostrando, setMostrando] = useState(false)
+  const { elecciones, cambiar, registro, pagadas } = useMiPedido()
+  const [pidioMostrar, setMostrando] = useState(false)
+  // Si se cobra mientras se muestra, ya no queda nada que mostrar.
+  const mostrando = pidioMostrar && elecciones.length > 0
   const filas = lineasDelPedido(menu)
   const validas = filas.filter(({ linea }) => linea && !agotada(linea, menu))
   const lineas = validas.map(({ linea }) => linea!)
@@ -104,7 +113,11 @@ export function MiPedido({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2">
-          {!elecciones.length && <p className="py-10 text-center">Su pedido está vacío.</p>}
+          {!elecciones.length && (
+            <p className="py-10 text-center">
+              {pagadas.length ? 'No tiene nada por pagar.' : 'Su pedido está vacío.'}
+            </p>
+          )}
           {mostrando ? (
             <ParaLaMesera lineas={lineas} />
           ) : (
@@ -151,12 +164,13 @@ export function MiPedido({
               ))}
             </ul>
           )}
+          {!mostrando && pagadas.map((p) => <YaPagado key={p.numero} pagada={p} />)}
         </div>
 
         {elecciones.length > 0 && (
           <footer className="space-y-3 border-t border-linea px-6 py-4">
             <div className="flex items-baseline justify-between text-2xl font-extrabold">
-              <span>Total</span>
+              <span>{pagadas.length ? 'Por pagar' : 'Total'}</span>
               <Precio valor={totalComanda(lineas)} className="text-3xl" />
             </div>
             {!mostrando && (
@@ -192,12 +206,34 @@ export function MiPedido({
   )
 }
 
+/** Lo cobrado queda aparte y cerrado, por si quiere revisarlo. */
+function YaPagado({ pagada }: { pagada: Pagada }) {
+  return (
+    <details className="group my-3 rounded-xl border border-linea bg-white">
+      <summary className="flex min-h-14 list-none items-center gap-3 px-4 [&::-webkit-details-marker]:hidden">
+        <span className="flex-1 font-extrabold">Ya pagado (comanda {pagada.numero})</span>
+        <span className="font-extrabold text-corteza tabular-nums">{dinero(pagada.total)}</span>
+        <ChevronDown
+          className="size-5 shrink-0 transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="border-t border-linea p-4">
+        <DetalleLineas lineas={pagada.lineas} />
+      </div>
+    </details>
+  )
+}
+
 /** Letra grande, QR y código. El QR lleva el pedido dentro y no necesita internet. */
 function ParaLaMesera({ lineas }: { lineas: Linea[] }) {
   const compartir = useCompartir()
   const conectado = useConexion()
   const { elecciones, compartida, pedidoId } = useMiPedido()
   const [fallo, setFallo] = useState(false)
+  useEffect(() => {
+    useMiPedido.setState({ mostradas: elecciones })
+  }, [elecciones])
   const datos = codificarLista(elecciones, pedidoId)
   const vigente =
     compartida?.datos === datos && !vencida(compartida.cuando, Date.now())

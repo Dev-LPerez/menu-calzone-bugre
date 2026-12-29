@@ -6,6 +6,7 @@ import {
   codificarLista,
   datosDeEnlace,
   descifrarLista,
+  descontar,
   enlaceDePedido,
 } from '../src/dominio/lista'
 import { describe, expect, test } from 'vitest'
@@ -357,4 +358,17 @@ test('las ventas por fecha suman lo mismo que el total', () => {
   )
   expect(r.porFecha.map((g) => g.id)).toEqual(['2026-12-28', '2026-12-29'])
   expect(r.porFecha.reduce((s, g) => s + g.ventas, 0)).toBe(r.ventas)
+})
+
+test('al cobrar solo sale de la lista lo que estaba registrado', () => {
+  const e = (id: string, productoId: string, cantidad: number) => ({
+    id,
+    productoId,
+    tamanoId: null,
+    adiciones: [],
+    cantidad,
+    nota: '',
+  })
+  const resto = descontar([e('a', 'jugo', 3), e('b', 'plato', 1)], [e('x', 'jugo', 1), e('y', 'plato', 1)])
+  expect(resto).toEqual([e('a', 'jugo', 2)])
 })

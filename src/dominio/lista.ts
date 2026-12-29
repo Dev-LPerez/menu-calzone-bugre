@@ -31,6 +31,21 @@ export function agregarEleccion(lista: Eleccion[], nueva: Eleccion): Eleccion[] 
   return lista.length < ELECCIONES_MAXIMAS ? [...lista, nueva] : lista
 }
 
+/** Lo que queda por pedir al quitar, por cantidades, lo que ya se pagó. */
+export function descontar(lista: Eleccion[], pagadas: Eleccion[]): Eleccion[] {
+  const porQuitar = pagadas.map((e) => ({ ...e }))
+  return lista.flatMap((e) => {
+    let cantidad = e.cantidad
+    for (const p of porQuitar) {
+      if (!iguales(e, p)) continue
+      const usado = Math.min(cantidad, p.cantidad)
+      cantidad -= usado
+      p.cantidad -= usado
+    }
+    return cantidad ? [{ ...e, cantidad }] : []
+  })
+}
+
 /** La línea con los precios de hoy, o null si el producto o el tamaño ya no existen. */
 export function lineaDeEleccion(e: Eleccion, menu: Menu): Linea | null {
   const producto = menu.productos.find((p) => p.id === e.productoId)

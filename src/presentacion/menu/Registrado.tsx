@@ -1,38 +1,38 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCompartir } from '../contexto'
-import { useMiPedido } from './estadoPedido'
+import { recibirRegistro, useMiPedido, type Noticia } from './estadoPedido'
 
 /**
- * Espera a que la mesera guarde la comanda y se lo cuenta al cliente. Si el celular estaba
+ * Cuenta al cliente cuando la mesera guarda o cobra su comanda. Si el celular estaba
  * sin internet, el aviso llega al volver la conexión.
  */
 export function Registrado() {
   const compartir = useCompartir()
   const pedidoId = useMiPedido((s) => (s.mostrado ? s.pedidoId : ''))
-  const [aviso, setAviso] = useState<{ numero: number; actualizado: boolean } | null>(null)
+  const [aviso, setAviso] = useState<Noticia | null>(null)
 
   useEffect(() => {
     if (!pedidoId) return
     return compartir.observarRegistro(pedidoId, (registro) => {
-      const previo = useMiPedido.getState().registro
-      if (previo && previo.marca >= registro.marca) return
-      useMiPedido.setState({ registro, actualizada: Date.now() })
-      setAviso({ numero: registro.numero, actualizado: previo?.numero === registro.numero })
+      const noticia = recibirRegistro(registro)
+      if (noticia) setAviso(noticia)
     })
   }, [pedidoId, compartir])
 
   return aviso && <Celebracion {...aviso} alCerrar={() => setAviso(null)} />
 }
 
+const TITULOS = {
+  registrado: 'Su pedido quedó registrado',
+  actualizado: 'Su pedido se actualizó',
+  pagado: 'Pago recibido, gracias',
+}
+
 function Celebracion({
   numero,
-  actualizado,
+  tipo,
   alCerrar,
-}: {
-  numero: number
-  actualizado: boolean
-  alCerrar: () => void
-}) {
+}: Noticia & { alCerrar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const d = ref.current!
@@ -58,7 +58,7 @@ function Celebracion({
           id="registrado"
           className="asoma font-letrero text-5xl leading-tight font-bold text-balance [animation-delay:0.7s]"
         >
-          {actualizado ? 'Su pedido se actualizó' : 'Su pedido quedó registrado'}
+          {TITULOS[tipo]}
         </h2>
         <p className="asoma text-xl text-trigo-claro [animation-delay:0.85s]">
           Comanda <strong className="tabular-nums">{numero}</strong>

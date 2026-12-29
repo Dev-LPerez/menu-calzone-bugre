@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { nuevoId } from '../../aplicacion/id'
-import type { Registro } from '../../aplicacion/puertos'
-import { agregarEleccion, vencida, type Eleccion } from '../../dominio/lista'
+import type { Pagada, Registro } from '../../aplicacion/puertos'
+import { agregarEleccion, descontar, vencida, type Eleccion } from '../../dominio/lista'
 
 interface MiPedido {
   elecciones: Eleccion[]
@@ -12,13 +12,25 @@ interface MiPedido {
   /** Ya se le mostró a la mesera: desde ahí se espera su confirmación. */
   mostrado: boolean
   registro: Registro | null
+  /** Lo último que se le mostró a la mesera. */
+  mostradas: Eleccion[]
+  /** Lo que ella alcanzó a guardar; es lo que sale de la lista al cobrar. */
+  registradas: Eleccion[]
+  /** Comandas ya cobradas de esta visita. */
+  pagadas: Pagada[]
   /** Último código pedido, para no crear otro mientras la lista no cambie. */
   compartida: { datos: string; codigo: string; cuando: number } | null
   agregar: (e: Omit<Eleccion, 'id'>) => void
   cambiar: (elecciones: Eleccion[]) => void
 }
 
-const nuevo = { pedidoId: '', mostrado: false, registro: null }
+const nuevo = {
+  pedidoId: '',
+  mostrado: false,
+  registro: null,
+  mostradas: [] as Eleccion[],
+  registradas: [] as Eleccion[],
+}
 
 /** Vive solo en el celular del cliente y se olvida a las pocas horas. */
 export const useMiPedido = create<MiPedido>()(
@@ -33,6 +45,7 @@ export const useMiPedido = create<MiPedido>()(
         elecciones: [],
         actualizada: 0,
         ...nuevo,
+        pagadas: [],
         compartida: null,
         agregar: (e) =>
           set((s) => poner(s, agregarEleccion(s.elecciones, { ...e, id: nuevoId() }))),
@@ -50,3 +63,35 @@ export const useMiPedido = create<MiPedido>()(
     },
   ),
 )
+
+export type Noticia = { numero: number; tipo: 'registrado' | 'actualizado' | 'pagado' }
+
+/** Aplica lo que llega de la caja y dice qué contarle al cliente; null si ya lo sabía. */
+export function recibirRegistro(registro: Registro): Noticia | null {
+  const s = useMiPedido.getState()
+  if (s.registro && s.registro.marca >= registro.marca) return null
+  const { pagada } = registro
+  const actualizada = Date.now()
+
+  if (pagada && !s.pagadas.some((p) => p.numero === pagada.numero)) {
+    const elecciones = descontar(
+      s.elecciones,
+      s.registradas.length ? s.registradas : s.mostradas,
+    )
+    // Lo que quede es un pedido nuevo, salvo que ya tenga otra comanda abierta.
+    const sigue = registro.numero !== pagada.numero
+    useMiPedido.setState({
+      actualizada,
+      elecciones,
+      pagadas: [...s.pagadas, pagada],
+      ...(sigue
+        ? { registro, registradas: s.mostradas }
+        : { ...nuevo, pedidoId: elecciones.length ? nuevoId() : '' }),
+    })
+    return { numero: pagada.numero, tipo: 'pagado' }
+  }
+
+  useMiPedido.setState({ actualizada, registro, registradas: s.mostradas })
+  const tipo = s.registro?.numero === registro.numero ? 'actualizado' : 'registrado'
+  return { numero: registro.numero, tipo }
+}
