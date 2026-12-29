@@ -22,6 +22,23 @@ import { ErrorNegocio, type Comanda, type Id, type Linea } from '../dominio/mode
 import { db } from './firebase'
 
 const POR_PAGINA = 20
+
+/**
+ * Si dos personas guardan a la vez, las reglas ven el dato ya cambiado y rechazan a la
+ * segunda como si no tuviera permiso; Firebase no reintenta ese error. Al repetir se lee
+ * el dato nuevo: o se guarda con el número siguiente, o se explica qué cambió.
+ */
+async function transaccion<T>(accion: (tx: Transaction) => Promise<T>, intentos = 6): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await runTransaction(db, accion)
+    } catch (e) {
+      if ((e as { code?: string }).code !== 'permission-denied' || i >= intentos) throw e
+      await new Promise((seguir) => setTimeout(seguir, Math.random() * 150 * i))
+    }
+  }
+}
+
 const comandas = collection(db, 'comandas')
 const contador = doc(db, 'contadores', 'comandas')
 
@@ -84,7 +101,7 @@ export const repoComandas: RepoComandas = {
   },
 
   crear: (id, lineas, total, autor) =>
-    runTransaction(db, async (tx) => {
+    transaccion(async (tx) => {
       const ref = doc(comandas, id)
       const [previa, ultimo] = [await tx.get(ref), await tx.get(contador)]
       if (previa.exists()) {
@@ -113,16 +130,16 @@ export const repoComandas: RepoComandas = {
     }),
 
   editar: (id, version, lineas: Linea[], total) =>
-    runTransaction(db, async (tx) => {
+    transaccion(async (tx) => {
       const { ref, comanda } = await leer(tx, id)
       exigirAbierta(comanda)
       if (comanda.version === version + 1 && mismoPedido(comanda.lineas, lineas)) return
       exigirVersion(comanda, version)
       tx.update(ref, { lineas, total, version: version + 1 })
-    }),
+    }, 2),
 
   cerrar: (id, version, medioPago, comprobante, autor) =>
-    runTransaction(db, async (tx) => {
+    transaccion(async (tx) => {
       const { ref, comanda } = await leer(tx, id)
       if (
         comanda.estado === 'cerrada' &&
@@ -142,10 +159,10 @@ export const repoComandas: RepoComandas = {
         medioPago,
         tieneComprobante: comprobante !== null,
       })
-    }),
+    }, 2),
 
   anular: (id, razon, autor) =>
-    runTransaction(db, async (tx) => {
+    transaccion(async (tx) => {
       const { ref, comanda } = await leer(tx, id)
       if (
         comanda.estado === 'anulada' &&
@@ -161,7 +178,7 @@ export const repoComandas: RepoComandas = {
         finPor: autor.nombre,
         razon,
       })
-    }),
+    }, 2),
 
   async historial(estado, desde, hasta, cursor) {
     const s = await getDocsFromServer(
