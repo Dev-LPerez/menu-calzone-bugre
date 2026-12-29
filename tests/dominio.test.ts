@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { agregarLinea, armarLinea, noDisponibles, totalComanda } from '../src/dominio/comanda'
 import { claveAdicion, claveProducto, claveTamano } from '../src/dominio/costos'
-import { adicionesDe } from '../src/dominio/menu'
+import { adicionesDe, precioElegido } from '../src/dominio/menu'
 import type { Comanda, Linea, Menu, Producto } from '../src/dominio/modelo'
 import { generarReporte, margen } from '../src/dominio/reportes'
 import { diaSemana, fechaIso, horaDelDia, rangoDe, rangoEntre } from '../src/dominio/tiempo'
@@ -45,6 +45,14 @@ describe('menú', () => {
   test('junta las adiciones propias y las generales que aplican', () => {
     expect(adicionesDe(menu.productos[0]!, menu).map((a) => a.id)).toEqual(['propia', 'cat'])
     expect(adicionesDe(menu.productos[1]!, menu).map((a) => a.id)).toEqual(['cat', 'suelta'])
+  })
+})
+
+describe('precio que ve el cliente', () => {
+  test('suma el tamaño y solo las adiciones elegidas', () => {
+    const adiciones = adicionesDe(conTamanos, menu)
+    expect(precioElegido(conTamanos, 'gr', adiciones, ['suelta'])).toBe(18_000)
+    expect(precioElegido(conTamanos, null, adiciones, [])).toBe(8_000)
   })
 })
 

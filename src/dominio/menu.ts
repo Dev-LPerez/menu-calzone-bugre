@@ -14,6 +14,16 @@ export const adicionesDe = (p: Producto, menu: Menu): Opcion[] => [
 export const precioDesde = (p: Producto) =>
   p.tamanos.length ? Math.min(...p.tamanos.map((t) => t.precio)) : p.precio
 
+/** Lo que costaría un producto con el tamaño y las adiciones elegidas. */
+export const precioElegido = (
+  p: Producto,
+  tamanoId: Id | null,
+  adiciones: Opcion[],
+  elegidas: Id[],
+) =>
+  (p.tamanos.find((t) => t.id === tamanoId)?.precio ?? precioDesde(p)) +
+  adiciones.filter((a) => elegidas.includes(a.id)).reduce((suma, a) => suma + a.precio, 0)
+
 export interface Seccion {
   categoria: Categoria
   productos: Producto[]
