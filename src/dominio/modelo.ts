@@ -24,6 +24,14 @@ export interface Negocio {
   nombre: string
   /** Imagen en data URL, o null si no se ha cargado. */
   logo: string | null
+  /** Usuario del perfil, sin arroba. */
+  instagram?: string
+  /** Lo que va después de facebook.com/ */
+  facebook?: string
+  /** Usuario de TikTok, sin arroba. */
+  tiktok?: string
+  /** Número con indicativo, solo dígitos. */
+  whatsapp?: string
 }
 
 export interface Categoria {

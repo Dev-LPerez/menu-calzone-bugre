@@ -1,12 +1,18 @@
 import { Download, FileUp } from 'lucide-react'
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { nuevoId } from '../../aplicacion/id'
 import { importarMenu } from '../../aplicacion/importacion'
+import {
+  numeroWhatsapp,
+  paginaFacebook,
+  usuarioInstagram,
+  usuarioTiktok,
+} from '../../dominio/contacto'
 import { agruparCostos } from '../../dominio/costos'
 import { plural } from '../../dominio/formato'
 import { planImportacion, type Plan } from '../../dominio/importacion'
 import { descargar } from '../componentes/descargar'
-import { Aviso, Boton, Encabezado } from '../componentes/ui'
+import { Aviso, Boton, Campo, Encabezado } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 
@@ -49,6 +55,7 @@ export function Configuracion() {
   return (
     <>
       <Encabezado titulo="Configuración" />
+      <Contacto />
       <section className="max-w-prose space-y-4">
         <h2 className="border-b-2 border-trigo pb-1 text-xl font-extrabold">
           Importar el menú desde Excel
@@ -130,5 +137,100 @@ export function Configuracion() {
         )}
       </section>
     </>
+  )
+}
+
+function Contacto() {
+  const { negocio } = useDatos()
+  const { edicion } = useServicios()
+  const { ejecutar, ocupado, error, setError } = useAccion()
+  const [instagram, setInstagram] = useState(negocio?.instagram ?? '')
+  const [facebook, setFacebook] = useState(negocio?.facebook ?? '')
+  const [tiktok, setTiktok] = useState(negocio?.tiktok ?? '')
+  const [whatsapp, setWhatsapp] = useState(negocio?.whatsapp ?? '')
+  const [guardado, setGuardado] = useState(false)
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault()
+    setGuardado(false)
+    const usuario = usuarioInstagram(instagram)
+    const pagina = paginaFacebook(facebook)
+    const deTiktok = usuarioTiktok(tiktok)
+    const numero = numeroWhatsapp(whatsapp)
+    if (usuario === null) return setError('Escriba el usuario de Instagram o el enlace del perfil.')
+    if (pagina === null) return setError('Pegue el enlace de la página de Facebook.')
+    if (deTiktok === null) return setError('Escriba el usuario de TikTok o el enlace del perfil.')
+    if (numero === null) return setError('Escriba el número de WhatsApp de 10 dígitos.')
+    const datos = { instagram: usuario, facebook: pagina, tiktok: deTiktok, whatsapp: numero }
+    if (await ejecutar(() => edicion.guardarNegocio(datos))) {
+      setInstagram(usuario)
+      setFacebook(pagina)
+      setTiktok(deTiktok)
+      setWhatsapp(numero)
+      setGuardado(true)
+    }
+  }
+
+  return (
+    <form onSubmit={guardar} className="mb-10 max-w-prose space-y-4">
+      <h2 className="border-b-2 border-trigo pb-1 text-xl font-extrabold">Redes y contacto</h2>
+      <p>Aparecen al final del menú de los clientes. Lo que deje vacío no se muestra.</p>
+      <Campo etiqueta="Instagram" ayuda="El usuario o el enlace del perfil.">
+        <input
+          className="entrada"
+          autoCapitalize="none"
+          autoCorrect="off"
+          value={instagram}
+          onChange={(e) => {
+            setInstagram(e.target.value)
+            setGuardado(false)
+          }}
+        />
+      </Campo>
+      <Campo etiqueta="Facebook" ayuda="El enlace de la página.">
+        <input
+          className="entrada"
+          autoCapitalize="none"
+          autoCorrect="off"
+          value={facebook}
+          onChange={(e) => {
+            setFacebook(e.target.value)
+            setGuardado(false)
+          }}
+        />
+      </Campo>
+      <Campo etiqueta="TikTok" ayuda="El usuario o el enlace del perfil.">
+        <input
+          className="entrada"
+          autoCapitalize="none"
+          autoCorrect="off"
+          value={tiktok}
+          onChange={(e) => {
+            setTiktok(e.target.value)
+            setGuardado(false)
+          }}
+        />
+      </Campo>
+      <Campo etiqueta="WhatsApp" ayuda="El número del celular. De otro país, con su indicativo.">
+        <input
+          className="entrada"
+          inputMode="tel"
+          value={whatsapp}
+          onChange={(e) => {
+            setWhatsapp(e.target.value)
+            setGuardado(false)
+          }}
+        />
+      </Campo>
+      <Aviso>{error}</Aviso>
+      <div className="flex items-center gap-4">
+        <Boton type="submit" ocupado={ocupado}>
+          Guardar contacto
+        </Boton>
+        <span role="status" className="font-bold text-hoja">
+          {guardado && 'Contacto guardado'}
+        </span>
+      </div>
+    </form>
   )
 }

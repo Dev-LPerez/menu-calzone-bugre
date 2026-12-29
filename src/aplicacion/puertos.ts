@@ -65,7 +65,8 @@ export interface LectorQr {
 }
 
 export interface EdicionMenu {
-  guardarNegocio(n: Negocio): Promise<void>
+  /** Cambia solo los datos que recibe. */
+  guardarNegocio(n: Partial<Negocio>): Promise<void>
   guardarCategorias(c: Categoria[]): Promise<void>
   eliminarCategoria(id: Id): Promise<void>
   /** `foto`: data URL para cambiarla, null para quitarla, undefined para dejarla igual. */

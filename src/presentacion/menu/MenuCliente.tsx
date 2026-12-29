@@ -12,6 +12,7 @@ import { conMovimiento, useAnimacion } from './animacion'
 import { Detalle } from './Detalle'
 import { BarraPedido, MiPedido } from './MiPedido'
 import { useMiPedido } from './estadoPedido'
+import { Pie } from './Pie'
 import { Registrado } from './Registrado'
 
 /** Cada categoría cambia de ambiente: masa, horno y corteza. */
@@ -61,6 +62,7 @@ export function MenuCliente() {
           {secciones.length > 0 && (
             <Carta secciones={secciones} alAbrir={(id, origen) => setAbierto({ id, origen })} />
           )}
+          <Pie negocio={negocio.dato ?? null} />
           {/* Deja sitio para que la barra no tape el último producto. */}
           {conPedido && <div className="relative z-10 h-24 bg-cacao-hondo" />}
           {menu && <BarraPedido menu={menu} alAbrir={() => setVerPedido(true)} />}

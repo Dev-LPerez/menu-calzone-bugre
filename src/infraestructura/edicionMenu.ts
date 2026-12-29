@@ -3,8 +3,8 @@ import type { EdicionMenu } from '../aplicacion/puertos'
 import { db, escribir } from './firebase'
 
 export const edicionMenu: EdicionMenu = {
-  guardarNegocio: ({ nombre, logo }) =>
-    escribir((tx) => tx.set(doc(db, 'negocio', 'config'), { nombre, logo })),
+  guardarNegocio: (datos) =>
+    escribir((tx) => tx.set(doc(db, 'negocio', 'config'), datos, { merge: true })),
 
   guardarCategorias: (categorias) =>
     escribir((tx) =>
