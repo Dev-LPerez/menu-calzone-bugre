@@ -1,0 +1,92 @@
+import { Banknote, Smartphone } from 'lucide-react'
+import { useState } from 'react'
+import { cobrarComanda } from '../../aplicacion/comandas'
+import { dinero } from '../../dominio/formato'
+import type { Comanda, MedioPago } from '../../dominio/modelo'
+import { SelectorFoto } from '../componentes/SelectorFoto'
+import { Aviso, Boton, Hoja } from '../componentes/ui'
+import { useServicios } from '../contexto'
+import { useAccion } from '../ganchos'
+import { useUsuario } from './sesion'
+
+const MEDIOS = [
+  { valor: 'efectivo', nombre: 'Efectivo', icono: Banknote },
+  { valor: 'transferencia', nombre: 'Transferencia', icono: Smartphone },
+] as const
+
+export function Cobrar({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () => void }) {
+  const { comandas } = useServicios()
+  const usuario = useUsuario()
+  const { ejecutar, ocupado, error } = useAccion()
+  const [medio, setMedio] = useState<MedioPago | null>(null)
+  const [comprobante, setComprobante] = useState<string | null>(null)
+  const [preparando, setPreparando] = useState(false)
+  // Se cobra lo que se vio al abrir; si alguien la cambia, el servicio lo avisa.
+  const [vista] = useState(comanda)
+  return (
+    <Hoja
+      titulo={`Cobrar comanda ${vista.numero}`}
+      alCerrar={alCerrar}
+      pie={
+        <Boton
+          className="w-full"
+          ocupado={ocupado}
+          disabled={!medio || preparando}
+          onClick={async () =>
+            (await ejecutar(async () =>
+              cobrarComanda(comandas, vista, medio, comprobante, usuario),
+            )) && alCerrar()
+          }
+        >
+          Registrar pago
+        </Boton>
+      }
+    >
+      <p className="mb-5 text-center text-4xl font-extrabold tabular-nums">
+        {dinero(vista.total)}
+      </p>
+      <fieldset className="grid grid-cols-2 gap-3">
+        <legend className="mb-2 font-bold">Medio de pago</legend>
+        {MEDIOS.map(({ valor, nombre, icono: Icono }) => (
+          <label
+            key={valor}
+            className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border-2 border-linea bg-white font-bold has-checked:border-cacao has-checked:bg-trigo-claro has-focus-visible:outline-3 has-focus-visible:outline-trigo"
+          >
+            <input
+              type="radio"
+              name="medio"
+              className="sr-only"
+              checked={medio === valor}
+              onChange={() => setMedio(valor)}
+            />
+            <Icono className="size-7" strokeWidth={1.75} aria-hidden />
+            {nombre}
+          </label>
+        ))}
+      </fieldset>
+      {medio === 'transferencia' && (
+        <div className="mt-5 space-y-3">
+          <p className="font-bold">Comprobante (opcional)</p>
+          {comprobante && (
+            <img
+              src={comprobante}
+              alt="Comprobante de la transferencia"
+              className="max-h-60 rounded-lg border border-linea"
+            />
+          )}
+          <SelectorFoto
+            uso="comprobante"
+            camara
+            texto={comprobante ? 'Tomar otra foto' : 'Tomar foto'}
+            puedeQuitar={!!comprobante}
+            alElegir={setComprobante}
+            alOcupar={setPreparando}
+          />
+        </div>
+      )}
+      <div className="mt-4">
+        <Aviso>{error}</Aviso>
+      </div>
+    </Hoja>
+  )
+}
