@@ -145,3 +145,29 @@
       repeat-x;
   }
 }
+
+/* Entrada del letrero. Va en CSS para que no espere a ninguna descarga. */
+@keyframes letra {
+  from {
+    opacity: 0;
+    translate: 0 45%;
+    rotate: 8deg;
+  }
+}
+@keyframes asoma {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@utility letra {
+  display: inline-block;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: letra 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@utility asoma {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: asoma 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}

@@ -8,7 +8,7 @@ import { SinConexion } from '../componentes/SinConexion'
 import { Cargando, Vacio } from '../componentes/ui'
 import { useLectura } from '../contexto'
 import { useConexion, useObservado } from '../ganchos'
-import { conMovimiento, gsap, ScrollTrigger, SplitText, useGSAP } from './animacion'
+import { conMovimiento, useAnimacion } from './animacion'
 import { Detalle } from './Detalle'
 
 /** Cada categoría cambia de ambiente: masa, horno y corteza. */
@@ -76,30 +76,21 @@ function Portada({ negocio, secciones }: { negocio: Negocio | null; secciones: S
   const ref = useRef<HTMLElement>(null)
   const nombre = negocio?.nombre || 'Menú'
 
-  useGSAP(
-    () => {
-      if (!conMovimiento()) return
-      const letras = SplitText.create('h1', { type: 'words,chars', aria: 'none' })
-      gsap
-        .timeline({ defaults: { ease: 'expo.out' } })
-        .from(letras.chars, {
-          opacity: 0,
-          yPercent: 45,
-          rotation: 8,
-          duration: 0.7,
-          stagger: 0.028,
-        })
-        .from('[data-entra]', { opacity: 0, y: 18, duration: 0.5, stagger: 0.07 }, '-=0.55')
-      gsap.to('[data-letrero]', {
-        scale: 0.86,
-        opacity: 0.15,
-        yPercent: -8,
-        ease: 'none',
-        scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true },
-      })
-    },
-    { scope: ref, dependencies: [nombre], revertOnUpdate: true },
-  )
+  useAnimacion(({ gsap }) => {
+    if (!conMovimiento()) return
+    gsap.to('[data-letrero]', {
+      scale: 0.86,
+      opacity: 0.15,
+      yPercent: -8,
+      ease: 'none',
+      scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true },
+    })
+  }, ref)
+
+  // El nombre entra letra por letra; cada palabra se mantiene entera.
+  let letra = 0
+  const palabras = nombre.split(' ').map((palabra) => [...palabra].map((c) => ({ c, i: letra++ })))
+  const despues = (n: number) => ({ animationDelay: `${120 + letra * 22 + n * 70}ms` })
 
   return (
     <header
@@ -109,27 +100,38 @@ function Portada({ negocio, secciones }: { negocio: Negocio | null; secciones: S
       <div data-letrero className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-10 pb-10">
         {negocio?.logo && (
           <img
-            data-entra
             src={negocio.logo}
             alt=""
-            className="sello mb-6 size-24 self-start object-cover"
+            className="asoma sello mb-6 size-24 self-start object-cover"
           />
         )}
         <h1
+          key={nombre}
           aria-label={nombre}
           className="my-auto pb-8 font-letrero text-[clamp(4.2rem,21vw,10rem)] leading-[0.92] font-bold text-balance"
         >
-          {nombre}
+          {palabras.map((palabra, n) => (
+            <span key={n} aria-hidden>
+              {n > 0 && ' '}
+              <span className="inline-block whitespace-nowrap">
+                {palabra.map(({ c, i }) => (
+                  <span key={i} className="letra" style={{ animationDelay: `${i * 28}ms` }}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ))}
         </h1>
         {secciones.length > 0 && (
           <nav aria-label="Ir a una categoría">
-            {secciones.map(({ categoria }) => (
+            {secciones.map(({ categoria }, n) => (
               <button
                 key={categoria.id}
-                data-entra
+                style={despues(n)}
                 type="button"
                 onClick={() => irA(categoria.id)}
-                className="flex min-h-13 w-full items-center justify-between gap-4 text-left text-3xl font-extrabold text-trigo-claro hover:text-trigo"
+                className="asoma flex min-h-13 w-full items-center justify-between gap-4 text-left text-3xl font-extrabold text-trigo-claro hover:text-trigo"
               >
                 {categoria.nombre}
                 <ArrowDown className="size-6 shrink-0 text-trigo" aria-hidden />
@@ -147,16 +149,22 @@ function Carta({ secciones, alAbrir }: { secciones: Seccion[]; alAbrir: Abrir })
   // Un cambio de precio no repite las entradas; solo un producto nuevo o quitado.
   const ids = secciones.flatMap((s) => s.productos.map((p) => p.id)).join()
 
-  useGSAP(
-    () => {
+  useAnimacion(
+    ({ gsap, ScrollTrigger }) => {
       if (!conMovimiento()) return
-      gsap.set('[data-plato]', { opacity: 0, y: 28 })
-      ScrollTrigger.batch('[data-plato]', {
-        start: 'top 92%',
-        once: true,
-        onEnter: (platos) =>
-          gsap.to(platos, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08 }),
-      })
+      // Solo se esconde lo que todavía no se ve.
+      const porVer = gsap.utils
+        .toArray<HTMLElement>('[data-plato]')
+        .filter((plato) => plato.getBoundingClientRect().top > window.innerHeight)
+      if (porVer.length) {
+        gsap.set(porVer, { opacity: 0, y: 28 })
+        ScrollTrigger.batch(porVer, {
+          start: 'top 92%',
+          once: true,
+          onEnter: (platos) =>
+            gsap.to(platos, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08 }),
+        })
+      }
       gsap.utils.toArray<HTMLElement>('[data-titulo]').forEach((titulo) =>
         gsap.from(titulo, {
           scale: 1.45,
@@ -167,7 +175,8 @@ function Carta({ secciones, alAbrir }: { secciones: Seccion[]; alAbrir: Abrir })
       )
       ScrollTrigger.refresh()
     },
-    { scope: ref, dependencies: [ids], revertOnUpdate: true },
+    ref,
+    [ids],
   )
 
   return (
@@ -221,20 +230,13 @@ function Indice({ secciones }: { secciones: Seccion[] }) {
     return () => vigia.disconnect()
   }, [ids])
 
-  useGSAP(
-    () => {
-      const enlace = barra.current?.querySelector<HTMLElement>('[aria-current]')
-      if (!enlace) return
-      gsap.to(marca.current, {
-        x: enlace.offsetLeft,
-        width: enlace.offsetWidth,
-        duration: conMovimiento() ? 0.45 : 0,
-        ease: 'expo.out',
-      })
-      barra.current!.scrollTo({ left: enlace.offsetLeft - 24, behavior: 'smooth' })
-    },
-    { dependencies: [actual, ids] },
-  )
+  useEffect(() => {
+    const enlace = barra.current?.querySelector<HTMLElement>('[aria-current]')
+    if (!enlace) return
+    marca.current!.style.width = `${enlace.offsetWidth}px`
+    marca.current!.style.transform = `translateX(${enlace.offsetLeft}px)`
+    barra.current!.scrollTo({ left: enlace.offsetLeft - 24, behavior: 'smooth' })
+  }, [actual, ids])
 
   return (
     <nav aria-label="Categorías" className="madera sticky top-0 z-20">
@@ -242,7 +244,7 @@ function Indice({ secciones }: { secciones: Seccion[] }) {
         ref={barra}
         className="relative mx-auto flex max-w-4xl overflow-x-auto px-3 py-2 [scrollbar-width:none]"
       >
-        <span ref={marca} aria-hidden className="absolute top-2 left-0 h-11 rounded-full bg-trigo" />
+        <span ref={marca} aria-hidden className="absolute top-2 left-0 h-11 rounded-full bg-trigo transition-[transform,width] duration-450 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none" />
         {secciones.map(({ categoria: { id, nombre } }) => (
           <button
             key={id}

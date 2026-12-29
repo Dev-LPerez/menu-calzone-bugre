@@ -1,11 +1,11 @@
 import { Check, X } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
 import { adicionesDe, precioElegido } from '../../dominio/menu'
 import type { Menu, Producto } from '../../dominio/modelo'
 import { Foto } from '../componentes/Foto'
 import { BotonIcono } from '../componentes/ui'
-import { conMovimiento, Draggable, gsap, useGSAP } from './animacion'
+import { conMovimiento, useAnimacion } from './animacion'
 import { Precio } from './Precio'
 
 const OPCION =
@@ -40,23 +40,27 @@ export function Detalle({
   const adiciones = adicionesDe(p, menu)
   const total = precioElegido(p, tamanoId, adiciones, elegidas)
 
-  const { contextSafe } = useGSAP(
-    () => {
-      const hoja = panel.current!
-      const d = dialogo.current!
-      if (!d.open) d.showModal()
-      if (conMovimiento()) {
-        gsap.fromTo(
-          hoja,
-          { clipPath: desdeFila(hoja, origen) },
-          {
-            clipPath: 'inset(0px 0px 0px 0px round 24px)',
-            duration: 0.55,
-            ease: 'expo.out',
-            clearProps: 'clipPath',
-          },
-        )
-        gsap.from('[data-parte]', {
+  useLayoutEffect(() => {
+    const d = dialogo.current!
+    if (!d.open) d.showModal()
+  }, [])
+
+  const motor = useAnimacion(({ gsap, Draggable }, aTiempo) => {
+    const hoja = panel.current!
+    if (aTiempo && conMovimiento()) {
+      gsap.fromTo(
+        hoja,
+        { clipPath: desdeFila(hoja, origen) },
+        {
+          clipPath: 'inset(0px 0px 0px 0px round 24px)',
+          duration: 0.55,
+          ease: 'expo.out',
+          clearProps: 'clipPath',
+        },
+      )
+      const partes = gsap.utils.toArray('[data-parte]')
+      if (partes.length)
+        gsap.from(partes, {
           opacity: 0,
           y: 16,
           duration: 0.4,
@@ -64,35 +68,33 @@ export function Detalle({
           delay: 0.08,
           clearProps: 'all',
         })
-      }
-      Draggable.create(hoja, {
-        type: 'y',
-        trigger: asa.current,
-        bounds: { minY: 0, maxY: window.innerHeight },
-        onDragEnd() {
-          if (this.y > 110) cerrar()
-          else gsap.to(hoja, { y: 0, duration: 0.3, ease: 'power3.out' })
-        },
-      })
-    },
-    { scope: dialogo },
-  )
+    }
+    Draggable.create(hoja, {
+      type: 'y',
+      trigger: asa.current,
+      bounds: { minY: 0, maxY: window.innerHeight },
+      onDragEnd() {
+        if (this.y > 110) cerrar()
+        else gsap.to(hoja, { y: 0, duration: 0.3, ease: 'power3.out' })
+      },
+    })
+  }, dialogo)
 
-  const cerrar = contextSafe(() => {
+  function cerrar() {
     if (cerrando.current) return
     cerrando.current = true
     const terminar = () => {
       dialogo.current?.close()
       alCerrar()
     }
-    if (!conMovimiento()) return terminar()
-    gsap.to(panel.current, {
+    if (!motor || !conMovimiento()) return terminar()
+    motor.gsap.to(panel.current, {
       y: panel.current!.offsetHeight,
       duration: 0.28,
       ease: 'power2.in',
       onComplete: terminar,
     })
-  })
+  }
 
   return (
     <dialog

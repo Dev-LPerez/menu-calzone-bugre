@@ -24,7 +24,7 @@ Administrador ────┘                              └─> Cloud Firesto
 | Formularios | React Hook Form + Zod | Formularios y validación |
 | Iconos | lucide-react | Iconos SVG |
 | QR | qrcode.react | Código QR con la URL del menú |
-| Animaciones del menú | GSAP (ScrollTrigger, SplitText, Draggable) | Entrada, desplazamiento y detalle del producto |
+| Animaciones del menú | CSS y GSAP (ScrollTrigger, Draggable), que se descarga aparte | Entrada, desplazamiento y detalle del producto |
 | Animaciones de la operación | Motion | Listas, hojas, confirmaciones y barras |
 | Letras | Fontsource: Lobster Two y Nunito | Tipografía parecida a la del logo, servida por la propia aplicación |
 | Tareas de administración | firebase-admin | Solo en `scripts/`: crear el administrador y pasar el menú a producción |
