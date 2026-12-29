@@ -83,7 +83,7 @@ export interface Linea {
 }
 
 export type EstadoComanda = 'abierta' | 'cerrada' | 'anulada'
-export type MedioPago = 'efectivo' | 'transferencia'
+export type MedioPago = 'efectivo' | 'transferencia' | 'mixto'
 
 export interface Comanda {
   id: Id
@@ -104,6 +104,8 @@ export interface Comanda {
   finPorId: Id | null
   finPor: string | null
   medioPago: MedioPago | null
+  /** En un pago combinado, la parte en efectivo; el resto fue transferencia. */
+  efectivo?: number | null
   tieneComprobante: boolean
   razon: string | null
 }

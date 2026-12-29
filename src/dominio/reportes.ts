@@ -1,4 +1,5 @@
 import { totalLinea } from './comanda'
+import { partes } from './cobro'
 import { agruparCostos, costoLinea } from './costos'
 import type { Comanda, Menu, RegistroCosto } from './modelo'
 import { DIAS_SEMANA, diaSemana, fechaIso, horaDelDia } from './tiempo'
@@ -100,15 +101,24 @@ export function generarReporte(
   const fechas = new Map<string, Grupo>()
   const sinCosto = new Set<string>()
   let ventas = 0
+  let numero = 0
   let ventasConCosto = 0
   let ganancia = 0
 
   for (const c of comandas) {
     if (c.estado !== 'cerrada' || !c.fin || !c.medioPago) continue
     ventas += c.total
-    const medio = c.medioPago
-    const nombreMedio = medio === 'efectivo' ? 'Efectivo' : 'Transferencia'
-    sumar(obtener(medios, medio, () => vacio(medio, nombreMedio)), c.total, 1)
+    numero++
+    // El pago combinado se reparte: cada medio recibe solo lo que de verdad entró por él.
+    for (const [medio, valor] of Object.entries(partes(c)))
+      if (valor > 0)
+        sumar(
+          obtener(medios, medio, () =>
+            vacio(medio, medio === 'efectivo' ? 'Efectivo' : 'Transferencia'),
+          ),
+          valor,
+          1,
+        )
     sumar(obtener(meseras, c.meseraId, () => vacio(c.meseraId, c.mesera)), c.total, 1)
     sumar(porHora[horaDelDia(c.fin)]!, c.total, 1)
     sumar(porDia[diaSemana(c.fin)]!, c.total, 1)
@@ -145,7 +155,6 @@ export function generarReporte(
     }
   }
 
-  const numero = [...medios.values()].reduce((s, m) => s + m.cantidad, 0)
   return {
     ventas,
     comandas: numero,

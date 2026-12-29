@@ -54,14 +54,19 @@ export const cobrarComanda = (
   medio: MedioPago | null,
   comprobante: string | null,
   autor: Usuario,
+  efectivo = 0,
 ) => {
   if (!medio) throw new ErrorNegocio('Elija el medio de pago.')
+  const mixto = medio === 'mixto'
+  if (mixto && !(Number.isInteger(efectivo) && efectivo > 0 && efectivo < comanda.total))
+    throw new ErrorNegocio('El efectivo debe ser mayor que cero y menor que el total.')
   return repo.cerrar(
     comanda.id,
     comanda.version,
     medio,
-    medio === 'transferencia' ? comprobante : null,
+    medio === 'efectivo' ? null : comprobante,
     autor,
+    mixto ? efectivo : undefined,
   )
 }
 

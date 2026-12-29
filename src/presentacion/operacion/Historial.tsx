@@ -2,6 +2,7 @@ import { AnimatePresence } from 'motion/react'
 import { ChevronDown, History, ReceiptText } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Pagina } from '../../aplicacion/puertos'
+import { partes } from '../../dominio/cobro'
 import { dinero } from '../../dominio/formato'
 import type { Comanda } from '../../dominio/modelo'
 import { fechaHora } from '../../dominio/tiempo'
@@ -13,6 +14,7 @@ import { useAccion } from '../ganchos'
 import { Pestanas } from './Pestanas'
 import { usePeriodo } from './SelectorPeriodo'
 
+const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', mixto: 'Combinado' }
 const ESTADOS = { cerrada: 'Cerradas', anulada: 'Anuladas' }
 
 export function Historial() {
@@ -91,9 +93,7 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
           <span className="min-w-0 flex-1">
             <span className="block font-bold">
               {c.estado === 'cerrada'
-                ? c.medioPago === 'efectivo'
-                  ? 'Efectivo'
-                  : 'Transferencia'
+                ? MEDIOS[c.medioPago!]
                 : c.razon}
             </span>
             {c.referencia && <span className="block truncate text-sm">{c.referencia}</span>}
@@ -116,6 +116,12 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
             Tomó el pedido {c.mesera}, {fechaHora(c.creada)}
           </p>
           <DetalleLineas lineas={c.lineas} />
+          {c.medioPago === 'mixto' && (
+            <p className="font-bold">
+              Efectivo {dinero(partes(c).efectivo)} y transferencia{' '}
+              {dinero(partes(c).transferencia)}
+            </p>
+          )}
           {c.tieneComprobante && (
             <Boton variante="secundario" icono={ReceiptText} onClick={() => setComprobante(true)}>
               Ver comprobante

@@ -289,7 +289,12 @@ function Platos({ r }: { r: Reporte }) {
 function Equipo({ r }: { r: Reporte }) {
   return (
     <div className="space-y-10">
-      <Barras titulo="Medio de pago" grupos={r.porMedio} unidad={COMANDAS} />
+      <Barras
+        titulo="Medio de pago"
+        grupos={r.porMedio}
+        unidad={COMANDAS}
+        nota="Un pago combinado se reparte entre los dos"
+      />
       <Barras titulo="Meseras" grupos={r.porMesera} unidad={COMANDAS} nota="Quien tomó el pedido" />
       <Barras titulo="Día de la semana" grupos={r.porDia} unidad={COMANDAS} />
       <Barras

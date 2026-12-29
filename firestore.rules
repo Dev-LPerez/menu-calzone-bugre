@@ -174,9 +174,15 @@ service cloud.firestore {
           && pedidoValido())
         || (puede('cobrar')
           && cambiadas().hasOnly(
-            ['estado', 'fin', 'finPorId', 'finPor', 'medioPago', 'tieneComprobante'])
+            ['estado', 'fin', 'finPorId', 'finPor', 'medioPago', 'tieneComprobante', 'efectivo'])
           && request.resource.data.estado == 'cerrada'
-          && request.resource.data.medioPago in ['efectivo', 'transferencia']
+          && request.resource.data.medioPago in ['efectivo', 'transferencia', 'mixto']
+          // El combinado dice cuánto fue en efectivo; los otros no llevan ese dato.
+          && (request.resource.data.medioPago == 'mixto'
+            ? request.resource.data.efectivo is int
+              && request.resource.data.efectivo > 0
+              && request.resource.data.efectivo < resource.data.total
+            : !('efectivo' in request.resource.data))
           && request.resource.data.tieneComprobante is bool
           && firmada())
         || (puede('comandas')
@@ -195,7 +201,7 @@ service cloud.firestore {
         && request.resource.data.datos is string
         && get(ruta('comandas', comandaId)).data.estado == 'abierta'
         && getAfter(ruta('comandas', comandaId)).data.estado == 'cerrada'
-        && getAfter(ruta('comandas', comandaId)).data.medioPago == 'transferencia';
+        && getAfter(ruta('comandas', comandaId)).data.medioPago in ['transferencia', 'mixto'];
     }
   }
 }

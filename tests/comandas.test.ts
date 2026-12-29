@@ -165,3 +165,12 @@ test('un segundo cobro del mismo pedido no borra el primero', async () => {
   const recibo = (await getDoc(doc(bases.ana, 'recibos', pedidoId))).data()!
   expect(recibo.cobros.map((c: { numero: number }) => c.numero)).toEqual([1, 2])
 })
+
+test('el pago combinado guarda la parte en efectivo y la exige válida', async () => {
+  await crear('m')
+  await expect(repos.ana.cerrar('m', 1, 'mixto', null, ana, 11_000)).rejects.toThrow()
+  await expect(repos.ana.cerrar('m', 1, 'efectivo', null, ana, 5_000)).rejects.toThrow()
+  await repos.ana.cerrar('m', 1, 'mixto', 'data:foto', ana, 5_000)
+  const c = (await repos.jefe.obtener('m'))!
+  expect([c.medioPago, c.efectivo, c.tieneComprobante]).toEqual(['mixto', 5_000, true])
+}, 20_000)

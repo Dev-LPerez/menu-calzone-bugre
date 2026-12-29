@@ -62,6 +62,7 @@ const aComanda = (s: DocumentSnapshot): Comanda => {
     finPorId: d.finPorId ?? null,
     finPor: d.finPor ?? null,
     medioPago: d.medioPago ?? null,
+    efectivo: d.efectivo ?? null,
     tieneComprobante: d.tieneComprobante ?? false,
     razon: d.razon ?? null,
   }
@@ -190,13 +191,14 @@ export const repoComandas: RepoComandas = {
       tx.update(ref, { lineas, total, version: version + 1, ...extras(datos) })
     }, 2),
 
-  cerrar: (id, version, medioPago, comprobante, autor) =>
+  cerrar: (id, version, medioPago, comprobante, autor, efectivo) =>
     transaccion(async (tx) => {
       const { ref, comanda } = await leer(tx, id)
       if (
         comanda.estado === 'cerrada' &&
         comanda.finPorId === autor.id &&
         comanda.medioPago === medioPago &&
+        comanda.efectivo === (efectivo ?? null) &&
         comanda.version === version
       )
         return
@@ -209,6 +211,7 @@ export const repoComandas: RepoComandas = {
         finPorId: autor.id,
         finPor: autor.nombre,
         medioPago,
+        ...(efectivo !== undefined && { efectivo }),
         tieneComprobante: comprobante !== null,
       })
       // El celular del cliente pasa esto a "Ya pagado".

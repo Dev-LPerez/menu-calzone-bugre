@@ -1,3 +1,4 @@
+import { billetes, partes } from '../src/dominio/cobro'
 import { aplicarPedido, diferencias, loQueFalta } from '../src/dominio/pedido'
 import { rebajar } from '../src/dominio/menu'
 import { fechasDe, rangoAnterior } from '../src/dominio/tiempo'
@@ -371,4 +372,13 @@ test('al cobrar solo sale de la lista lo que estaba registrado', () => {
   })
   const resto = descontar([e('a', 'jugo', 3), e('b', 'plato', 1)], [e('x', 'jugo', 1), e('y', 'plato', 1)])
   expect(resto).toEqual([e('a', 'jugo', 2)])
+})
+
+test('billetes rápidos y reparto del pago combinado', () => {
+  expect(billetes(37_000)).toEqual([40_000, 50_000, 100_000])
+  expect(billetes(12_500)).toEqual([15_000, 20_000, 50_000, 100_000])
+  expect(partes({ medioPago: 'mixto', total: 37_000, efectivo: 20_000 })).toEqual({
+    efectivo: 20_000,
+    transferencia: 17_000,
+  })
 })

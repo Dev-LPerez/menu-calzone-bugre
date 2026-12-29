@@ -104,6 +104,8 @@ export interface RepoComandas {
     medio: MedioPago,
     comprobante: string | null,
     autor: Usuario,
+    /** Solo en el pago combinado. */
+    efectivo?: number,
   ): Promise<void>
   anular(id: Id, razon: string, autor: Usuario): Promise<void>
   historial(
