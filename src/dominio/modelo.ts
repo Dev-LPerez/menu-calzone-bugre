@@ -1,0 +1,110 @@
+export type Id = string
+
+export interface Permisos {
+  /** Crear, editar y anular comandas. */
+  comandas: boolean
+  /** Cerrar comandas registrando el pago. */
+  cobrar: boolean
+  /** Marcar productos agotados o disponibles. */
+  agotados: boolean
+}
+
+export interface Usuario {
+  id: Id
+  nombre: string
+  usuario: string
+  rol: 'admin' | 'mesera'
+  permisos: Permisos
+  activo: boolean
+  /** Cuenta de acceso vigente. */
+  uid: string
+}
+
+export interface Negocio {
+  nombre: string
+  /** Imagen en data URL, o null si no se ha cargado. */
+  logo: string | null
+}
+
+export interface Categoria {
+  id: Id
+  nombre: string
+  orden: number
+}
+
+export interface Opcion {
+  id: Id
+  nombre: string
+  precio: number
+}
+
+export interface Producto {
+  id: Id
+  nombre: string
+  descripcion: string
+  categoriaId: Id
+  /** Precio sin tamaños. Con tamaños, el precio es el del tamaño elegido. */
+  precio: number
+  tamanos: Opcion[]
+  adiciones: Opcion[]
+  agotado: boolean
+  /** Cambia con cada foto nueva. 0 significa sin foto. */
+  fotoVersion: number
+}
+
+/** Aplica a categorías completas y a productos sueltos. */
+export interface AdicionGeneral extends Opcion {
+  categorias: Id[]
+  productos: Id[]
+}
+
+export interface Menu {
+  categorias: Categoria[]
+  productos: Producto[]
+  adiciones: AdicionGeneral[]
+}
+
+/** Copia de lo vendido con los precios del momento. */
+export interface Linea {
+  id: Id
+  productoId: Id
+  nombre: string
+  categoriaId: Id
+  categoria: string
+  tamano: { id: Id; nombre: string } | null
+  precio: number
+  adiciones: Opcion[]
+  cantidad: number
+  nota: string
+}
+
+export type EstadoComanda = 'abierta' | 'cerrada' | 'anulada'
+export type MedioPago = 'efectivo' | 'transferencia'
+
+export interface Comanda {
+  id: Id
+  numero: number
+  estado: EstadoComanda
+  lineas: Linea[]
+  total: number
+  meseraId: Id
+  mesera: string
+  creada: Date
+  version: number
+  /** Momento del cierre o de la anulación. */
+  fin: Date | null
+  finPorId: Id | null
+  finPor: string | null
+  medioPago: MedioPago | null
+  tieneComprobante: boolean
+  razon: string | null
+}
+
+export interface RegistroCosto {
+  clave: string
+  valor: number
+  desde: Date
+}
+
+/** Error con un mensaje pensado para mostrarse a la persona. */
+export class ErrorNegocio extends Error {}
