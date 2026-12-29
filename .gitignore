@@ -7,3 +7,6 @@ claves/
 !.env.example
 *.log
 .firebase/
+
+# Ajustes locales de Claude Code
+.claude/
