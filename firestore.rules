@@ -54,6 +54,26 @@ service cloud.firestore {
       allow write: if admin();
     }
 
+    // --- Pedidos que arma el cliente para pasarlos a la mesera ---
+    // Es lo único que se escribe sin iniciar sesión: ver el pendiente de seguridad en CLAUDE.md.
+    match /listas/{codigo} {
+      function reciente() {
+        return resource.data.creada > request.time - duration.value(3, 'h');
+      }
+      function listaValida() {
+        let d = request.resource.data;
+        return codigo.matches('^[0-9]{4}$')
+          && d.keys().hasOnly(['datos', 'creada'])
+          && d.datos is string && d.datos.size() > 0 && d.datos.size() <= 3000
+          && d.creada == request.time;
+      }
+      // Solo quien toma comandas la lee, y una por una.
+      allow get: if puede('comandas') && (resource == null || reciente());
+      allow create: if listaValida();
+      // Un código solo se reutiliza cuando ya venció.
+      allow update: if !reciente() && listaValida();
+    }
+
     // --- Usuarios ---
     // Solo dice qué versión de cuenta usa un nombre de usuario; hace falta antes de entrar.
     match /logins/{usuario} {

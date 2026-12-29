@@ -23,6 +23,16 @@ export interface LecturaMenu {
   foto(productoId: Id, version: number): Promise<string | null>
 }
 
+export interface CompartirLista {
+  /** Guarda el pedido del cliente y devuelve el código para dictarlo. */
+  publicar(datos: string): Promise<string>
+}
+
+export interface RepoListas {
+  /** El pedido guardado con ese código, o null si no existe o venció. */
+  leer(codigo: string): Promise<string | null>
+}
+
 export interface EdicionMenu {
   guardarNegocio(n: Negocio): Promise<void>
   guardarCategorias(c: Categoria[]): Promise<void>
@@ -102,4 +112,5 @@ export interface ServiciosOperacion {
   usuarios: RepoUsuarios
   costos: RepoCostos
   fotos: Fotos
+  listas: RepoListas
 }

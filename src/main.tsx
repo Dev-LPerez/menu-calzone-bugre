@@ -4,9 +4,10 @@ import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import './index.css'
+import { compartirLista } from './infraestructura/compartirLista'
 import { lecturaMenu } from './infraestructura/lecturaMenu'
 import { App } from './presentacion/App'
-import { ContextoLectura, ContextoOperacion } from './presentacion/contexto'
+import { ContextoCompartir, ContextoLectura, ContextoOperacion } from './presentacion/contexto'
 
 const Operacion = lazy(async () => {
   const [{ serviciosOperacion }, { Operacion: Pantallas }] = await Promise.all([
@@ -25,9 +26,11 @@ const Operacion = lazy(async () => {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ContextoLectura value={lecturaMenu}>
-      <BrowserRouter>
-        <App Operacion={Operacion} />
-      </BrowserRouter>
+      <ContextoCompartir value={compartirLista}>
+        <BrowserRouter>
+          <App Operacion={Operacion} />
+        </BrowserRouter>
+      </ContextoCompartir>
     </ContextoLectura>
   </StrictMode>,
 )

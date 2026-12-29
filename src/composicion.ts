@@ -3,6 +3,7 @@ import { edicionMenu } from './infraestructura/edicionMenu'
 import { fotos } from './infraestructura/fotos'
 import { repoComandas } from './infraestructura/repoComandas'
 import { repoCostos } from './infraestructura/repoCostos'
+import { repoListas } from './infraestructura/repoListas'
 import { repoUsuarios } from './infraestructura/repoUsuarios'
 import { sesion } from './infraestructura/sesion'
 
@@ -14,4 +15,5 @@ export const serviciosOperacion: ServiciosOperacion = {
   usuarios: repoUsuarios,
   costos: repoCostos,
   fotos,
+  listas: repoListas,
 }

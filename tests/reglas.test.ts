@@ -1,6 +1,7 @@
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -78,5 +79,38 @@ describe('productos agotados', () => {
     )
     await assertSucceeds(updateDoc(doc(como('ana'), 'productos/p1'), { agotado: true }))
     await assertFails(updateDoc(doc(como('ana'), 'productos/p1'), { agotado: false, precio: 1 }))
+  })
+})
+
+describe('pedido del cliente', () => {
+  const lista = (datos = 'p1...1.') => ({ datos, creada: serverTimestamp() })
+  test('cualquiera lo crea, pero no lo lee, lista ni pisa', async () => {
+    const db = como(null)
+    await assertSucceeds(setDoc(doc(db, 'listas/1234'), lista()))
+    await assertFails(getDoc(doc(db, 'listas/1234')))
+    await assertFails(getDocs(collection(db, 'listas')))
+    await assertFails(setDoc(doc(db, 'listas/1234'), lista('otra')))
+    await assertFails(deleteDoc(doc(db, 'listas/1234')))
+  })
+  test('solo acepta el formato previsto', async () => {
+    const db = como(null)
+    await assertFails(setDoc(doc(db, 'listas/abcd'), lista()))
+    await assertFails(setDoc(doc(db, 'listas/12345'), lista()))
+    await assertFails(setDoc(doc(db, 'listas/2000'), lista('x'.repeat(3001))))
+    await assertFails(setDoc(doc(db, 'listas/2001'), { ...lista(), extra: 1 }))
+    await assertFails(setDoc(doc(db, 'listas/2002'), { datos: 'x', creada: new Date(0) }))
+  })
+  test('la lee quien toma comandas y vence a las 3 horas', async () => {
+    await assertSucceeds(getDoc(doc(como('ana'), 'listas/1234')))
+    await assertFails(getDoc(doc(como('sinpermisos'), 'listas/1234')))
+    await assertFails(getDocs(collection(como('jefe'), 'listas')))
+    await e.withSecurityRulesDisabled((c) =>
+      setDoc(doc(c.firestore() as unknown as Firestore, 'listas/9999'), {
+        datos: 'vieja',
+        creada: new Date(Date.now() - 4 * 3_600_000),
+      }),
+    )
+    await assertFails(getDoc(doc(como('ana'), 'listas/9999')))
+    await assertSucceeds(setDoc(doc(como(null), 'listas/9999'), lista()))
   })
 })
