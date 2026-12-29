@@ -1,12 +1,6 @@
 import { FirebaseError } from 'firebase/app'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import {
-  clearIndexedDbPersistence,
-  doc,
-  getDocFromServer,
-  onSnapshot,
-  terminate,
-} from 'firebase/firestore'
+import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore'
 import type { Sesion } from '../aplicacion/puertos'
 import { ErrorNegocio, type Usuario } from '../dominio/modelo'
 import { correoInterno, normalizarUsuario, usuarioValido } from '../dominio/usuarios'
@@ -46,9 +40,10 @@ export const sesion: Sesion = {
           },
           () => cerrar('Su contraseña cambió. Entre de nuevo.'),
         )
-      } catch {
-        if (mio === turno)
-          alCambiar({ tipo: 'fuera', motivo: 'No hay conexión. Recargue cuando vuelva.' })
+      } catch (e) {
+        console.error(e)
+        // Se cierra la cuenta para que el siguiente intento empiece de cero.
+        if (mio === turno) cerrar('No se pudo cargar su usuario. Intente de nuevo.')
       }
     })
     return () => {
@@ -77,13 +72,7 @@ export const sesion: Sesion = {
 
   async salir() {
     await signOut(auth)
-    // Borra lo guardado en el dispositivo: puede tener costos y comandas (RNF16).
-    try {
-      await terminate(db)
-      await clearIndexedDbPersistence(db)
-    } catch {
-      // Hay otra pestaña abierta usando los datos.
-    }
-    window.location.reload()
+    // Empieza de cero: sin datos en memoria y en la pantalla inicial.
+    window.location.replace('/operacion')
   },
 }
