@@ -71,6 +71,7 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 | `comandas` | Consecutivo, productos con su categoría y precios del momento, adiciones, notas, total, estado, medio de pago, mesera, y fecha y hora de creación y de cierre |
 | `costos` | Costo de cada producto, tamaño y adición, con la fecha desde la que rige. Solo administrador |
 | `comprobantes` | Foto de la transferencia, separada de la comanda para que las listas carguen rápido |
+| `recibos` | Constancia de que un pedido de cliente ya es comanda; la lee su celular y sirve para no duplicar |
 | `usuarios` | Identificador fijo, nombre, rol, permisos y si está activo |
 | `accesos` | Cuenta de acceso vigente de cada usuario |
 | `logins` | Versión de la cuenta de cada nombre de usuario, para saber con qué correo interno entrar |

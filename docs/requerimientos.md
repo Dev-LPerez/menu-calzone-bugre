@@ -29,6 +29,13 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF31 | El cliente arma "Mi pedido" con varios productos y ve el total. Se guarda en su celular por 3 horas. |
 | RF32 | El cliente muestra su pedido a la mesera como lista, QR y código de 4 números. |
 | RF33 | La mesera recibe el pedido por QR o código como comanda nueva, lo ajusta y la guarda. |
+| RF34 | Cuando la mesera guarda la comanda, el cliente ve que su pedido quedó registrado; sin internet, al recuperarlo. |
+| RF35 | El cliente cambia tamaño, adiciones, cantidad y nota desde "Mi pedido". |
+| RF36 | Un pedido ya registrado no se duplica: se muestran las diferencias y la mesera confirma. Si ya se cobró, solo entra lo que falta. |
+| RF37 | La comanda admite un identificador opcional de texto libre ("Mesa 4", "Joven de gorra"). |
+| RF38 | El administrador marca productos como recomendados; el menú los destaca. |
+| RF39 | El administrador pone un descuento por producto; el cliente ve el precio anterior tachado y el nuevo. |
+| RF40 | El reporte compara con el período anterior a la misma hora, grafica cuándo se vendió y resume lo que conviene decidir. |
 
 ### Panel de la mesera
 

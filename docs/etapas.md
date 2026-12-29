@@ -59,3 +59,11 @@
 - Mejor corrida en WebKit: 50 de 51 casos (la otra es cómo WebKit devuelve el texto del nombre; en pantalla se ve bien). Otras corridas fallaron por cuelgues de la herramienta. En Chrome, 51 de 51.
 - Sin probar: cámara de un iPhone real, cámara en vivo con `https`.
 - Requiere iOS 16.4 o posterior.
+
+## Ideas de la reunión (2026-12-29, rama `rediseno-menu`, RF34 a RF40)
+
+- Confirmación animada al cliente, edición desde "Mi pedido", pedidos sin duplicar, identificador en la comanda, recomendados, descuentos y reportes rediseñados con la skill `taste-skill`.
+- Etiqueta `antes-de-ideas`: el punto anterior, por si hay que volver.
+- Las pruebas se hicieron en un emulador aparte (puertos `VITE_PUERTO_FIRESTORE` y `VITE_PUERTO_AUTH`), sin tocar los datos del negocio.
+- Verificado: 52 pruebas; 58 de 58 casos de uso en Chrome; 57 de 58 en WebKit con medidas de iPhone (la otra es cómo WebKit devuelve el texto del nombre).
+- Sin probar: celulares reales y la confirmación tras estar sin internet en un celular real.
