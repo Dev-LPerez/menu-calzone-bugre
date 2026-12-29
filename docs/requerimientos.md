@@ -35,7 +35,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF37 | La comanda admite un identificador opcional de texto libre ("Mesa 4", "Joven de gorra"). |
 | RF38 | El administrador marca productos como recomendados; el menú los destaca. |
 | RF39 | El administrador pone un descuento por producto; el cliente ve el precio anterior tachado y el nuevo. |
-| RF41 | Al cobrar, el cliente ve "Pago recibido"; lo pagado pasa a "Ya pagado" y el total, el QR y el código llevan solo lo nuevo. |
+| RF41 | Al cobrar, el cliente ve "Pago recibido"; lo pagado pasa a "Ya pagado" y el total, el QR y el código llevan solo lo nuevo. El cliente puede borrar lo ya pagado. |
 | RF40 | El reporte compara con el período anterior a la misma hora, grafica cuándo se vendió y resume lo que conviene decidir. |
 
 ### Panel de la mesera

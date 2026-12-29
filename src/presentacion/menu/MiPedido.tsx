@@ -71,7 +71,7 @@ export function MiPedido({
   alEditar: (e: Eleccion, origen: DOMRect) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const { elecciones, cambiar, registro, pagadas } = useMiPedido()
+  const { elecciones, cambiar, registro, pagadas, borrarPagadas } = useMiPedido()
   const [pidioMostrar, setMostrando] = useState(false)
   // Si se cobra mientras se muestra, ya no queda nada que mostrar.
   const mostrando = pidioMostrar && elecciones.length > 0
@@ -165,6 +165,15 @@ export function MiPedido({
             </ul>
           )}
           {!mostrando && pagadas.map((p) => <YaPagado key={p.numero} pagada={p} />)}
+          {!mostrando && pagadas.length > 0 && (
+            <button
+              type="button"
+              className="mb-2 min-h-11 w-full font-bold text-corteza underline"
+              onClick={borrarPagadas}
+            >
+              Borrar lo ya pagado
+            </button>
+          )}
         </div>
 
         {elecciones.length > 0 && (

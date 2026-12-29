@@ -24,6 +24,9 @@ interface MiPedido {
   registradas: Eleccion[]
   /** Comandas ya cobradas de esta visita. */
   pagadas: Pagada[]
+  /** Las que el cliente quitó de la vista, para que no vuelvan a aparecer. */
+  borradas: number[]
+  borrarPagadas: () => void
   /** Último código pedido, para no crear otro mientras la lista no cambie. */
   compartida: { datos: string; codigo: string; cuando: number } | null
   agregar: (e: Omit<Eleccion, 'id'>) => void
@@ -52,6 +55,12 @@ export const useMiPedido = create<MiPedido>()(
         actualizada: 0,
         ...nuevo,
         pagadas: [],
+        borradas: [],
+        borrarPagadas: () =>
+          set((s) => ({
+            pagadas: [],
+            borradas: [...s.borradas, ...s.pagadas.map((p) => p.numero)],
+          })),
         compartida: null,
         agregar: (e) =>
           set((s) => poner(s, agregarEleccion(s.elecciones, { ...e, id: nuevoId() }))),
@@ -77,7 +86,8 @@ export function recibirRegistro(registro: Registro): Noticia | null {
   const s = useMiPedido.getState()
   if (s.registro && s.registro.marca >= registro.marca) return null
   const actualizada = Date.now()
-  const nuevos = registro.cobros.filter((c) => !s.pagadas.some((p) => p.numero === c.numero))
+  const vistas = [...s.borradas, ...s.pagadas.map((p) => p.numero)]
+  const nuevos = registro.cobros.filter((c) => !vistas.includes(c.numero))
 
   if (nuevos.length) {
     // Si la última comanda sigue abierta, solo sale lo que de verdad se cobró.
