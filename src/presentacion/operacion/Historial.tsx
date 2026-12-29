@@ -138,7 +138,7 @@ function Fila({ comanda: c, alCorregir }: { comanda: Comanda; alCorregir: () => 
               Corregir
             </Boton>
           )}
-          {c.tieneComprobante && esAdmin && (
+          {c.tieneComprobante && (
             <Boton variante="secundario" icono={ReceiptText} onClick={() => setComprobante(true)}>
               Ver comprobante
             </Boton>

@@ -83,7 +83,8 @@ test('cerrada no se puede cambiar, volver a cerrar, anular ni borrar', async () 
   const [c] = await repos.jefe.cerradasEntre(...RANGO)
   expect(c).toMatchObject({ mesera: ana.nombre, finPor: bea.nombre, tieneComprobante: true })
   expect(await repos.jefe.comprobante('x')).toBe('data:foto')
-  await assertFails(repos.ana.comprobante('x'))
+  expect(await repos.ana.comprobante('x')).toBe('data:foto')
+  await assertFails(repos.inactiva.comprobante('x'))
 })
 
 test('la anulación guarda quién, cuándo y por qué, y la ve el administrador', async () => {

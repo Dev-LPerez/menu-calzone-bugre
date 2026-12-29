@@ -150,7 +150,7 @@ service cloud.firestore {
       }
 
       allow get: if activo();
-      // El historial lo consulta todo el equipo; comprobantes y costos siguen siendo del admin.
+      // El historial lo consulta todo el equipo; los costos siguen siendo del admin.
       allow list: if activo();
 
       allow create: if puede('comandas')
@@ -233,7 +233,7 @@ service cloud.firestore {
           && firmada()));
     }
     match /comprobantes/{comandaId} {
-      allow get: if admin();
+      allow get: if activo();
       // Solo junto con el cierre de su comanda.
       allow create: if puede('cobrar')
         && request.resource.data.keys().hasOnly(['datos'])
