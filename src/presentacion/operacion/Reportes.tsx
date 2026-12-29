@@ -17,6 +17,7 @@ import { Barras } from '../componentes/Barras'
 import { Columnas } from '../componentes/Columnas'
 import { Rodante } from '../componentes/Rodante'
 import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
+import { descargar } from '../componentes/descargar'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { Pestanas } from './Pestanas'
@@ -146,7 +147,7 @@ function Descargar({ r, antes, rango }: { r: Reporte; antes: number | null; rang
   const { negocio } = useDatos()
   const { ejecutar, ocupado, error } = useAccion()
 
-  const descargar = (formato: (typeof FORMATOS)[number]) =>
+  const bajar = (formato: (typeof FORMATOS)[number]) =>
     ejecutar(async () => {
       const [cerradas, anuladas] = await Promise.all([
         comandas.cerradasEntre(rango.desde, rango.hasta),
@@ -169,13 +170,10 @@ function Descargar({ r, antes, rango }: { r: Reporte; antes: number | null; rang
         antes,
         generado: new Date(),
       })
-      const url = URL.createObjectURL(await exportador[formato.tipo](informe))
-      const enlace = document.createElement('a')
-      enlace.href = url
-      enlace.download = `informe-${primera}${primera === ultima ? '' : `-a-${ultima}`}.${formato.extension}`
-      enlace.click()
-      // Safari necesita que la dirección siga viva un momento.
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      descargar(
+        await exportador[formato.tipo](informe),
+        `informe-${primera}${primera === ultima ? '' : `-a-${ultima}`}.${formato.extension}`,
+      )
     })
 
   return (
@@ -187,7 +185,7 @@ function Descargar({ r, antes, rango }: { r: Reporte; antes: number | null; rang
             variante="secundario"
             icono={f.icono}
             ocupado={ocupado}
-            onClick={() => descargar(f)}
+            onClick={() => bajar(f)}
           >
             {f.nombre}
           </Boton>
