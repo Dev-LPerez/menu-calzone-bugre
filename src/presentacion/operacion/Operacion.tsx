@@ -28,6 +28,7 @@ import { Equipo } from './Equipo'
 import { Historial } from './Historial'
 import { MenuOperacion } from './MenuOperacion'
 import { NegocioYQr } from './NegocioYQr'
+import { Recibir } from './Recibir'
 import { Reportes } from './Reportes'
 import { useSesion, useUsuario } from './sesion'
 
@@ -114,6 +115,7 @@ function Armazon() {
         <Routes>
           <Route index element={<Comandas />} />
           <Route path="comanda/:id" element={<EditorComanda />} />
+          <Route path="recibir" element={<Recibir />} />
           <Route path="menu" element={<MenuOperacion />} />
           <Route path="mas" element={<Mas />} />
           {esAdmin && (

@@ -2,12 +2,13 @@ import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { ArrowLeft, ClipboardList, Pencil, Search, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { guardarPedido, type Pedido } from '../../aplicacion/comandas'
 import {
   agregarLinea,
   contarProductos,
   mismoPedido,
+  noDisponibles,
   resumenLinea,
   totalComanda,
   totalLinea,
@@ -16,6 +17,7 @@ import { dinero, plural } from '../../dominio/formato'
 import { buscarProductos, precioDesde, seccionesDe } from '../../dominio/menu'
 import { ErrorNegocio, type Linea, type Producto } from '../../dominio/modelo'
 import { puede } from '../../dominio/usuarios'
+import { Cantidad } from '../componentes/Cantidad'
 import { Hoja } from '../componentes/Hoja'
 import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
 import { Rodante } from '../componentes/Rodante'
@@ -23,7 +25,7 @@ import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { avisar } from './avisos'
 import { useBorrador } from './borrador'
-import { Cantidad, OpcionesProducto } from './OpcionesProducto'
+import { OpcionesProducto } from './OpcionesProducto'
 import { useUsuario } from './sesion'
 
 export function EditorComanda() {
@@ -73,7 +75,11 @@ function Edicion({ pedido }: { pedido: Pedido }) {
   const [eligiendo, setEligiendo] = useState<{ producto: Producto; linea: Linea | null } | null>(
     null,
   )
-  const [verPedido, setVerPedido] = useState(false)
+  // Un pedido que viene del cliente se abre directo en la lista, para leérselo.
+  const delCliente = useLocation().state as { revisar?: boolean; perdidas?: number } | null
+  const [verPedido, setVerPedido] = useState(
+    () => !!delCliente?.revisar && !window.matchMedia('(min-width: 1024px)').matches,
+  )
   const { lineas, numero } = pedido
   const secciones = seccionesDe(menu, buscarProductos(menu, texto))
 
@@ -106,6 +112,13 @@ function Edicion({ pedido }: { pedido: Pedido }) {
           <Encabezado titulo={numero === null ? 'Nueva comanda' : `Comanda ${numero}`} />
         </div>
       </div>
+      {!!delCliente?.perdidas && (
+        <div className="mb-3">
+          <Aviso>
+            Algo del pedido del cliente ya no está en el menú. Confírmelo antes de guardar.
+          </Aviso>
+        </div>
+      )}
       <div className="lg:grid lg:grid-cols-[1fr_22rem] lg:gap-8">
         <div className="pb-20 lg:pb-0">
           <label className="relative block">
@@ -206,6 +219,7 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
   const { ejecutar, ocupado, error } = useAccion()
   const { lineas, numero, guardadas } = pedido
   const sinCambios = numero !== null && mismoPedido(lineas, guardadas)
+  const faltan = noDisponibles(lineas, guardadas, menu)
 
   if (lineas.length === 0)
     return (
@@ -268,6 +282,7 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
         <Rodante valor={totalComanda(lineas)} />
       </div>
       <div className="mt-4 space-y-2">
+        {!error && faltan.length > 0 && <Aviso>Agotado: {faltan.join(', ')}.</Aviso>}
         <Aviso>{error}</Aviso>
         <Boton
           className="w-full"

@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import { Ban, ClipboardList, Pencil, Plus, Wallet } from 'lucide-react'
+import { Ban, ClipboardList, Pencil, Plus, QrCode, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Comanda } from '../../dominio/modelo'
@@ -27,9 +27,19 @@ export function Comandas() {
     <>
       <Encabezado titulo="Comandas abiertas">
         {edita && (
-          <Boton icono={Plus} onClick={() => ir('/operacion/comanda/nueva')}>
-            Nueva comanda
-          </Boton>
+          <div className="flex flex-wrap gap-2">
+            <Boton icono={Plus} onClick={() => ir('/operacion/comanda/nueva')}>
+              Nueva comanda
+            </Boton>
+            <Boton
+              variante="suave"
+              icono={QrCode}
+              className="border border-[#b99b74]"
+              onClick={() => ir('/operacion/recibir')}
+            >
+              Recibir pedido
+            </Boton>
+          </div>
         )}
       </Encabezado>
       <Aviso>{error}</Aviso>
