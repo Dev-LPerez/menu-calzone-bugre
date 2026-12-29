@@ -157,7 +157,16 @@ export interface Fotos {
   preparar(archivo: File, uso: UsoFoto): Promise<string>
 }
 
+export interface TarjetaQr {
+  nombre: string
+  logo: string | null
+  url: string
+  /** El código ya dibujado, como data URL en PNG. */
+  qr: string
+}
+
 export interface Exportador {
+  tarjetasQr(datos: TarjetaQr): Promise<Blob>
   pdf(informe: Informe): Promise<Blob>
   excel(informe: Informe): Promise<Blob>
 }

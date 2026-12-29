@@ -1,6 +1,7 @@
 import { Printer, Store } from 'lucide-react'
-import { QRCodeSVG } from 'qrcode.react'
-import { useState, type FormEvent } from 'react'
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react'
+import { useRef, useState, type FormEvent } from 'react'
+import { descargar } from '../componentes/descargar'
 import { SelectorFoto } from '../componentes/SelectorFoto'
 import { Aviso, Boton, Campo, Encabezado } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
@@ -16,6 +17,9 @@ export function NegocioYQr() {
   const [preparando, setPreparando] = useState(false)
   const [guardado, setGuardado] = useState(false)
   const url = `${window.location.origin}/`
+  const { exportador } = useServicios()
+  const descarga = useAccion()
+  const lienzo = useRef<HTMLCanvasElement>(null)
   const esLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 
   const guardar = async (e: FormEvent) => {
@@ -25,6 +29,19 @@ export function NegocioYQr() {
     if (!valido.success) return setError(valido.error.issues[0]!.message)
     setGuardado(await ejecutar(() => edicion.guardarNegocio({ nombre: valido.data, logo })))
   }
+
+  const descargarQr = () =>
+    descarga.ejecutar(async () =>
+      descargar(
+        await exportador.tarjetasQr({
+          nombre: negocio?.nombre || 'Menú',
+          logo: negocio?.logo ?? null,
+          url,
+          qr: lienzo.current!.toDataURL('image/png'),
+        }),
+        'qr-para-imprimir.pdf',
+      ),
+    )
 
   return (
     <>
@@ -90,9 +107,22 @@ export function NegocioYQr() {
                 publicada.
               </p>
             )}
-            <Boton variante="secundario" icono={Printer} onClick={() => window.print()}>
-              Imprimir QR
+            <Boton
+              variante="secundario"
+              icono={Printer}
+              ocupado={descarga.ocupado}
+              onClick={descargarQr}
+            >
+              Descargar QR para imprimir
             </Boton>
+            <p className="text-sm text-corteza">
+              Un PDF con cuatro tarjetas en una hoja. Usa el nombre y el logo guardados.
+            </p>
+            <Aviso>{descarga.error}</Aviso>
+          </div>
+          {/* Copia grande del código, de donde sale la imagen del PDF. */}
+          <div hidden>
+            <QRCodeCanvas ref={lienzo} value={url} level="M" size={900} marginSize={2} fgColor="#2a1306" />
           </div>
         </section>
       </div>

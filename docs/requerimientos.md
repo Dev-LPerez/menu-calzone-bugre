@@ -36,6 +36,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF38 | El administrador marca productos como recomendados; el menú los destaca. |
 | RF39 | El administrador pone un descuento por producto; el cliente ve el precio anterior tachado y el nuevo. |
 | RF41 | Al cobrar, el cliente ve "Pago recibido"; lo pagado pasa a "Ya pagado" y el total, el QR y el código llevan solo lo nuevo. El cliente puede borrar lo ya pagado. |
+| RF50 | Descarga un PDF para imprimir con cuatro tarjetas: nombre, logo, frase, QR y dirección. |
 | RF49 | La cámara del escáner permite enfocar y acercar, según lo que admita el celular. |
 | RF48 | Configura Instagram, Facebook, TikTok y WhatsApp; el menú los muestra al final solo si están llenos. |
 | RF47 | Desde Configuración, descarga una plantilla de Excel e importa el menú (negocio, categorías, productos, adiciones y costos), revisando antes los cambios. No borra nada. |
