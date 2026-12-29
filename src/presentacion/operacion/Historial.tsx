@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react'
-import { ChevronDown, History, ReceiptText } from 'lucide-react'
+import { ChevronDown, History, Pencil, ReceiptText } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Pagina } from '../../aplicacion/puertos'
 import { partes } from '../../dominio/cobro'
@@ -14,8 +14,10 @@ import { useAccion } from '../ganchos'
 import { Pestanas } from './Pestanas'
 import { usePeriodo } from './SelectorPeriodo'
 import { useUsuario } from './sesion'
+import { Corregir } from './Corregir'
+import { Correcciones } from './Correcciones'
+import { MEDIOS } from './medios'
 
-const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', mixto: 'Combinado' }
 const ESTADOS = { cerrada: 'Cerradas', anulada: 'Anuladas' }
 
 export function Historial() {
@@ -71,7 +73,7 @@ export function Historial() {
       )}
       <ul className="divide-y divide-linea border-linea">
         {pagina?.comandas.map((c) => (
-          <Fila key={c.id} comanda={c} />
+          <Fila key={c.id} comanda={c} alCorregir={cargar} />
         ))}
       </ul>
       <Aviso>{errorMas}</Aviso>
@@ -84,12 +86,15 @@ export function Historial() {
   )
 }
 
-function Fila({ comanda: c }: { comanda: Comanda }) {
+function Fila({ comanda: c, alCorregir }: { comanda: Comanda; alCorregir: () => void }) {
+  const [corrigiendo, setCorrigiendo] = useState(false)
+  // Las correcciones se piden al abrir la fila, no antes.
+  const [abierta, setAbierta] = useState(false)
   const [comprobante, setComprobante] = useState(false)
   const esAdmin = useUsuario().rol === 'admin'
   return (
     <li>
-      <details className="group">
+      <details className="group" onToggle={(e) => setAbierta(e.currentTarget.open)}>
         <summary className="flex min-h-16 list-none items-center gap-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="min-w-10 text-2xl font-extrabold tabular-nums">{c.numero}</span>
           <span className="min-w-0 flex-1">
@@ -99,6 +104,9 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
                 : c.razon}
             </span>
             {c.referencia && <span className="block truncate text-sm">{c.referencia}</span>}
+            {!!c.correcciones && (
+              <span className="block text-sm font-bold text-tomate">Corregida</span>
+            )}
             <span className="block text-sm text-corteza">
               {c.estado === 'cerrada' ? 'Cobró' : 'Anuló'} {c.finPor}, {c.fin && fechaHora(c.fin)}
             </span>
@@ -124,6 +132,12 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
               {dinero(partes(c).transferencia)}
             </p>
           )}
+          {!!c.correcciones && abierta && <Correcciones comanda={c} />}
+          {c.estado === 'cerrada' && esAdmin && (
+            <Boton variante="secundario" icono={Pencil} onClick={() => setCorrigiendo(true)}>
+              Corregir
+            </Boton>
+          )}
           {c.tieneComprobante && esAdmin && (
             <Boton variante="secundario" icono={ReceiptText} onClick={() => setComprobante(true)}>
               Ver comprobante
@@ -133,6 +147,11 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
       </details>
       <AnimatePresence>
         {comprobante && <Comprobante comanda={c} alCerrar={() => setComprobante(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {corrigiendo && (
+          <Corregir comanda={c} alCerrar={() => setCorrigiendo(false)} alGuardar={alCorregir} />
+        )}
       </AnimatePresence>
     </li>
   )

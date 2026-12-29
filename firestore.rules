@@ -167,8 +167,46 @@ service cloud.firestore {
         && request.resource.data.numero == numeroSiguiente()
         && getAfter(ruta('contadores', 'comandas')).data.ultimo == request.resource.data.numero;
 
-      // Cerrada o anulada ya no cambia (RNF08).
-      allow update: if resource.data.estado == 'abierta' && (
+      // Una comanda cobrada solo la corrige el administrador, y queda constancia (RNF08).
+      function correccion() {
+        let d = request.resource.data;
+        let n = d.correcciones;
+        return admin() && resource.data.estado == 'cerrada'
+          && d.version == resource.data.version + 1
+          && n == resource.data.get('correcciones', 0) + 1
+          && existsAfter(/databases/$(database)/documents/comandas/$(id)/correcciones/$(string(n)))
+          && (
+            (d.estado == 'cerrada'
+              && cambiadas().hasOnly(
+                ['lineas', 'total', 'medioPago', 'efectivo', 'version', 'correcciones'])
+              && pedidoValido()
+              && d.medioPago in ['efectivo', 'transferencia', 'mixto']
+              && (d.medioPago == 'mixto'
+                ? d.efectivo is int && d.efectivo > 0 && d.efectivo < d.total
+                : !('efectivo' in d)))
+            || (d.estado == 'anulada'
+              && cambiadas().hasOnly(
+                ['estado', 'razon', 'fin', 'finPorId', 'finPor', 'version', 'correcciones'])
+              && d.razon is string && d.razon.size() >= 3 && d.razon.size() <= 300
+              && firmada()));
+      }
+
+      match /correcciones/{numero} {
+        allow read: if activo();
+        // Se crea junto con el cambio y no se puede editar ni borrar.
+        allow create: if admin()
+          && request.resource.data.keys().hasOnly(['nota', 'fecha', 'porId', 'por', 'antes'])
+          && request.resource.data.nota is string
+          && request.resource.data.nota.size() >= 3
+          && request.resource.data.nota.size() <= 300
+          && request.resource.data.fecha == request.time
+          && request.resource.data.porId == miId()
+          && request.resource.data.por == yo().nombre
+          && request.resource.data.antes.total == get(ruta('comandas', id)).data.total
+          && getAfter(ruta('comandas', id)).data.correcciones == int(numero);
+      }
+
+      allow update: if correccion() || resource.data.estado == 'abierta' && (
         (puede('comandas')
           && cambiadas().hasOnly(['lineas', 'total', 'version', 'referencia', 'pedidoId'])
           && request.resource.data.version == resource.data.version + 1

@@ -1,6 +1,7 @@
 import {
   arrayUnion,
   collection,
+  deleteField,
   doc,
   getDocFromServer,
   getDocsFromServer,
@@ -18,7 +19,7 @@ import {
   type Transaction,
 } from 'firebase/firestore'
 import type { Datos, RepoComandas } from '../aplicacion/puertos'
-import { mismoPedido } from '../dominio/comanda'
+import { mismoPedido, totalComanda } from '../dominio/comanda'
 import { ErrorNegocio, type Comanda, type Id, type Linea } from '../dominio/modelo'
 import { insistir } from './insistir'
 import { db } from './firebase'
@@ -63,6 +64,7 @@ const aComanda = (s: DocumentSnapshot): Comanda => {
     finPor: d.finPor ?? null,
     medioPago: d.medioPago ?? null,
     efectivo: d.efectivo ?? null,
+    correcciones: d.correcciones ?? 0,
     tieneComprobante: d.tieneComprobante ?? false,
     razon: d.razon ?? null,
   }
@@ -250,6 +252,61 @@ export const repoComandas: RepoComandas = {
         razon,
       })
     }, 2),
+
+  corregir: ({ id, version }, cambio, nota, autor) =>
+    transaccion(async (tx) => {
+      const { ref, comanda } = await leer(tx, id)
+      if (comanda.estado !== 'cerrada')
+        throw new ErrorNegocio(`La comanda ${comanda.numero} ya está ${comanda.estado}.`)
+      exigirVersion(comanda, version)
+      const n = (comanda.correcciones ?? 0) + 1
+      tx.set(doc(ref, 'correcciones', String(n)), {
+        nota,
+        fecha: serverTimestamp(),
+        porId: autor.id,
+        por: autor.nombre,
+        antes: {
+          lineas: comanda.lineas,
+          total: comanda.total,
+          medioPago: comanda.medioPago,
+          efectivo: comanda.efectivo ?? null,
+        },
+      })
+      const comun = { version: version + 1, correcciones: n }
+      if (cambio.anular)
+        tx.update(ref, {
+          ...comun,
+          estado: 'anulada',
+          razon: nota,
+          fin: serverTimestamp(),
+          finPorId: autor.id,
+          finPor: autor.nombre,
+        })
+      else
+        tx.update(ref, {
+          ...comun,
+          lineas: cambio.lineas,
+          total: totalComanda(cambio.lineas),
+          medioPago: cambio.medioPago,
+          efectivo: cambio.medioPago === 'mixto' ? cambio.efectivo : deleteField(),
+        })
+    }, 2),
+
+  async correcciones(id) {
+    const s = await insistir(() => getDocsFromServer(collection(doc(comandas, id), 'correcciones')))
+    return s.docs
+      .map((d) => {
+        const c = d.data()
+        return {
+          numero: Number(d.id),
+          nota: c.nota,
+          por: c.por,
+          fecha: c.fecha.toDate(),
+          antes: c.antes,
+        }
+      })
+      .sort((a, b) => a.numero - b.numero)
+  },
 
   async historial(estado, desde, hasta, cursor) {
     const s = await insistir(() => getDocsFromServer(

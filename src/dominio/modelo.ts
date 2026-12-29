@@ -106,6 +106,8 @@ export interface Comanda {
   medioPago: MedioPago | null
   /** En un pago combinado, la parte en efectivo; el resto fue transferencia. */
   efectivo?: number | null
+  /** Cuántas veces la corrigió el administrador después de cobrada. */
+  correcciones?: number
   tieneComprobante: boolean
   razon: string | null
 }

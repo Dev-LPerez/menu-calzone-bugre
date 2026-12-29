@@ -1,3 +1,4 @@
+import type { Cambio } from '../dominio/correccion'
 import type {
   AdicionGeneral,
   Categoria,
@@ -90,6 +91,19 @@ export interface Pagina {
   siguiente: unknown | null
 }
 
+export interface Correccion {
+  numero: number
+  nota: string
+  fecha: Date
+  por: string
+  antes: {
+    lineas: Linea[]
+    total: number
+    medioPago: MedioPago | null
+    efectivo: number | null
+  }
+}
+
 export interface RepoComandas {
   observarAbiertas(alCambiar: (c: Comanda[]) => void, alFallar: AlFallar): Cancelar
   obtener(id: Id): Promise<Comanda | null>
@@ -108,6 +122,9 @@ export interface RepoComandas {
     efectivo?: number,
   ): Promise<void>
   anular(id: Id, razon: string, autor: Usuario): Promise<void>
+  /** Cambia una comanda cobrada dejando constancia de cómo estaba. Solo el administrador. */
+  corregir(comanda: Comanda, cambio: Cambio, nota: string, autor: Usuario): Promise<void>
+  correcciones(id: Id): Promise<Correccion[]>
   historial(
     estado: 'cerrada' | 'anulada',
     desde: Date,

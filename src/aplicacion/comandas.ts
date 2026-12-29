@@ -1,3 +1,4 @@
+import { exigirCambio, type Cambio } from '../dominio/correccion'
 import {
   LINEAS_MAXIMAS,
   noDisponibles,
@@ -68,6 +69,17 @@ export const cobrarComanda = (
     autor,
     mixto ? efectivo : undefined,
   )
+}
+
+export const corregirComanda = (
+  repo: RepoComandas,
+  comanda: Comanda,
+  cambio: Cambio,
+  nota: string,
+  autor: Usuario,
+) => {
+  exigirCambio(comanda, cambio, nota)
+  return repo.corregir(comanda, cambio, nota.trim(), autor)
 }
 
 export const anularComanda = (

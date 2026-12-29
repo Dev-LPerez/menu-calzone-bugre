@@ -2,6 +2,7 @@ import { assertFails } from '@firebase/rules-unit-testing'
 import { deleteDoc, doc, getDoc, serverTimestamp, updateDoc, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import type { RepoComandas } from '../src/aplicacion/puertos'
+import { cambioDe } from '../src/dominio/correccion'
 import type { Linea } from '../src/dominio/modelo'
 import { crearEntorno, dbDe, GENTE, preparar, type Entorno, type Nombre } from './entorno'
 
@@ -174,4 +175,30 @@ test('el pago combinado guarda la parte en efectivo y la exige válida', async (
   await repos.ana.cerrar('m', 1, 'mixto', 'data:foto', ana, 5_000)
   const c = (await repos.jefe.obtener('m'))!
   expect([c.medioPago, c.efectivo, c.tieneComprobante]).toEqual(['mixto', 5_000, true])
+}, 20_000)
+
+test('solo el administrador corrige una cobrada, y queda cómo estaba', async () => {
+  await crear('k')
+  await repos.ana.cerrar('k', 1, 'efectivo', null, ana)
+  const vieja = (await repos.jefe.obtener('k'))!
+  const cambio = { ...cambioDe(vieja), medioPago: 'transferencia' as const, lineas: [linea(2)] }
+  await assertFails(repos.ana.corregir(vieja, cambio, 'no fue efectivo', ana))
+  await repos.jefe.corregir(vieja, cambio, 'no fue efectivo', jefe)
+  const nueva = (await repos.jefe.obtener('k'))!
+  expect([nueva.medioPago, nueva.total, nueva.correcciones]).toEqual(['transferencia', 22_000, 1])
+  const [c] = await repos.ana.correcciones('k')
+  expect([c!.nota, c!.antes.medioPago, c!.antes.total]).toEqual(['no fue efectivo', 'efectivo', 11_000])
+
+  await repos.jefe.corregir(nueva, { ...cambioDe(nueva), anular: true }, 'cobrada por error', jefe)
+  const anulada = (await repos.jefe.obtener('k'))!
+  expect([anulada.estado, anulada.razon, anulada.finPor]).toEqual(['anulada', 'cobrada por error', jefe.nombre])
+  expect(await repos.jefe.correcciones('k')).toHaveLength(2)
+}, 30_000)
+
+test('no se cambia una cobrada sin dejar la constancia', async () => {
+  await crear('s')
+  await repos.ana.cerrar('s', 1, 'efectivo', null, ana)
+  await assertFails(
+    updateDoc(doc(bases.jefe, 'comandas/s'), { total: 1, version: 2, correcciones: 1 }),
+  )
 }, 20_000)

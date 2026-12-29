@@ -64,6 +64,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF16 | Crea y desactiva usuarios de meseras. |
 | RF17 | Define qué tiene permitido hacer cada mesera: crear, editar y anular comandas; cerrarlas (cobrar); y marcar productos agotados. |
 | RF18 | Consulta las comandas cerradas con su medio de pago y su comprobante. |
+| RF45 | Corrige una comanda cobrada (medio de pago, productos y cantidades, o anularla) con una nota obligatoria. |
 | RF26 | Cambia la contraseña de una mesera cuando la olvida. La mesera conserva su usuario y su historial. |
 | RF28 | Consulta las comandas anuladas: quién las anuló, fecha, hora y razón. |
 | RF29 | Configura el nombre y el logo del negocio, que se muestran en el menú. Sin logo, se muestra el nombre. |
@@ -91,7 +92,7 @@ Se calculan sobre las comandas cerradas.
 
 - Cada comanda corresponde a un pedido y tiene un número consecutivo.
 - No se manejan mesas.
-- Una comanda está abierta, cerrada o anulada. Se cierra al registrar el pago; cerrada o anulada ya no cambia.
+- Una comanda está abierta, cerrada o anulada. Se cierra al registrar el pago; cerrada o anulada ya no cambia, salvo la corrección del administrador sobre una cobrada, que deja constancia.
 - País Colombia: precios en pesos (COP) sin decimales y hora de Bogotá.
 - Ganancia = precio de venta menos costo. Incluye el tamaño y las adiciones vendidas.
 - Si un producto vendido no tiene costo registrado, el reporte lo avisa, para no mostrar una ganancia inflada.
@@ -116,7 +117,7 @@ El objetivo es que repetir una acción, por un doble toque o una mala conexión,
 | --- | --- |
 | RNF06 | Cada comanda recibe un identificador único antes de guardarse, para que un reintento no cree otra. |
 | RNF07 | Los botones se bloquean mientras se procesa una acción. |
-| RNF08 | Una comanda cerrada no se puede modificar ni volver a cerrar. |
+| RNF08 | Una comanda cerrada no se puede modificar ni volver a cerrar. Solo el administrador puede corregirla, con una nota; lo anterior se conserva y no se puede editar ni borrar. |
 | RNF09 | El número consecutivo se asigna en una transacción y no se repite. |
 | RNF10 | Cada comanda conserva los precios del momento y su ganancia se calcula con el costo vigente al crearla, aunque los precios o costos cambien después. Si entonces no había costo registrado, usa el primero que se registre. |
 

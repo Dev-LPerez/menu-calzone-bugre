@@ -80,7 +80,7 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 ## Cómo se cumplen los puntos delicados
 
 - **Sin duplicados (RNF06 y RNF09):** el identificador se genera en el celular. Una transacción revisa si la comanda ya existe antes de asignarle número.
-- **Comandas cerradas (RNF08):** las reglas de Firestore rechazan cualquier cambio posterior al cierre.
+- **Comandas cerradas (RNF08):** las reglas de Firestore rechazan cambios posteriores al cierre, salvo la corrección del administrador, que exige crear a la vez su constancia en `comandas/{id}/correcciones`.
 - **Sin conexión (RNF14):** la caché sirve para consultar el menú y solo la usa el menú público; `/operacion` trabaja en memoria para no depender de otras pestañas. La aplicación bloquea guardar y cerrar para que no queden cambios pendientes sin avisar.
 - **Reportes (RF19 a RF23 y RF25):** se calculan en la aplicación al leer las comandas cerradas del rango elegido, sin otro servicio. Cada comanda leída cuenta como una lectura: un mes con 100 comandas diarias gasta unas 3.000 de las 50.000 del día. Por eso se consultan a pedido y no en tiempo real.
 - **Dos personas a la vez (RNF09):** si dos meseras guardan al mismo tiempo, la aplicación relee el contador y repite la transacción con el número siguiente.
