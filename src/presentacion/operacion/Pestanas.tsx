@@ -1,3 +1,6 @@
+import * as m from 'motion/react-m'
+import { useId } from 'react'
+
 export function Pestanas<T extends string>({
   opciones,
   elegida,
@@ -7,6 +10,7 @@ export function Pestanas<T extends string>({
   elegida: T
   alElegir: (v: T) => void
 }) {
+  const grupo = useId()
   return (
     <div className="mb-5 flex flex-wrap gap-2">
       {(Object.keys(opciones) as T[]).map((clave) => (
@@ -15,9 +19,12 @@ export function Pestanas<T extends string>({
           type="button"
           aria-pressed={clave === elegida}
           onClick={() => alElegir(clave)}
-          className="min-h-11 rounded-full border border-[#b99b74] px-4 font-bold hover:bg-trigo-claro aria-pressed:border-trigo aria-pressed:bg-trigo"
+          className="relative min-h-11 rounded-full border border-[#b99b74] px-4 font-bold hover:bg-trigo-claro aria-pressed:border-trigo aria-pressed:hover:bg-transparent"
         >
-          {opciones[clave]}
+          {clave === elegida && (
+            <m.span layoutId={grupo} className="absolute inset-0 rounded-full bg-trigo" />
+          )}
+          <span className="relative">{opciones[clave]}</span>
         </button>
       ))}
     </div>

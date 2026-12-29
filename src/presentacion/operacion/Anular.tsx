@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { anularComanda } from '../../aplicacion/comandas'
 import { RAZON_MINIMA } from '../../dominio/comanda'
 import type { Comanda } from '../../dominio/modelo'
-import { Aviso, Boton, Campo, Hoja } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton, Campo } from '../componentes/ui'
 import { useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
+import { avisar } from './avisos'
 import { useUsuario } from './sesion'
 
 export function Anular({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () => void }) {
@@ -23,8 +25,10 @@ export function Anular({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () =
           ocupado={ocupado}
           disabled={razon.trim().length < RAZON_MINIMA}
           onClick={async () =>
-            (await ejecutar(async () => anularComanda(comandas, comanda, razon, usuario))) &&
-            alCerrar()
+            (await ejecutar(async () => {
+              await anularComanda(comandas, comanda, razon, usuario)
+              avisar(`Comanda ${comanda.numero} anulada`)
+            })) && alCerrar()
           }
         >
           Anular comanda

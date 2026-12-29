@@ -4,9 +4,11 @@ import { cobrarComanda } from '../../aplicacion/comandas'
 import { dinero } from '../../dominio/formato'
 import type { Comanda, MedioPago } from '../../dominio/modelo'
 import { SelectorFoto } from '../componentes/SelectorFoto'
-import { Aviso, Boton, Hoja } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton } from '../componentes/ui'
 import { useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
+import { avisar } from './avisos'
 import { useUsuario } from './sesion'
 
 const MEDIOS = [
@@ -33,9 +35,10 @@ export function Cobrar({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () =
           ocupado={ocupado}
           disabled={!medio || preparando}
           onClick={async () =>
-            (await ejecutar(async () =>
-              cobrarComanda(comandas, vista, medio, comprobante, usuario),
-            )) && alCerrar()
+            (await ejecutar(async () => {
+              await cobrarComanda(comandas, vista, medio, comprobante, usuario)
+              avisar(`Comanda ${vista.numero} cobrada`)
+            })) && alCerrar()
           }
         >
           Registrar pago

@@ -1,5 +1,6 @@
 import { useAccion } from '../ganchos'
-import { Aviso, Boton, Hoja } from './ui'
+import { Hoja } from './Hoja'
+import { Aviso, Boton } from './ui'
 
 export function Confirmar({
   titulo,

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CirclePlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -7,7 +8,8 @@ import { nuevoId } from '../../aplicacion/id'
 import { dinero } from '../../dominio/formato'
 import type { AdicionGeneral, Menu } from '../../dominio/modelo'
 import { Confirmar } from '../componentes/Confirmar'
-import { Aviso, Boton, BotonIcono, Campo, Hoja, Vacio } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton, BotonIcono, Campo, Vacio } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { campoDinero, campoNombre } from './campos'
@@ -51,12 +53,15 @@ export function AdicionesGenerales() {
           </li>
         ))}
       </ul>
+      <AnimatePresence>
       {editando && (
         <Formulario
           adicion={editando === 'nueva' ? null : editando}
           alCerrar={() => setEditando(null)}
         />
       )}
+      </AnimatePresence>
+      <AnimatePresence>
       {borrando && (
         <Confirmar
           titulo="Eliminar adición"
@@ -66,6 +71,7 @@ export function AdicionesGenerales() {
           alCerrar={() => setBorrando(null)}
         />
       )}
+      </AnimatePresence>
     </>
   )
 }

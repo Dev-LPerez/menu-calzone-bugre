@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { ArrowLeft, ClipboardList, Pencil, Search, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
@@ -14,9 +16,12 @@ import { dinero, plural } from '../../dominio/formato'
 import { buscarProductos, precioDesde, seccionesDe } from '../../dominio/menu'
 import { ErrorNegocio, type Linea, type Producto } from '../../dominio/modelo'
 import { puede } from '../../dominio/usuarios'
-import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Hoja, Vacio } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
+import { Rodante } from '../componentes/Rodante'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
+import { avisar } from './avisos'
 import { useBorrador } from './borrador'
 import { Cantidad, OpcionesProducto } from './OpcionesProducto'
 import { useUsuario } from './sesion'
@@ -156,15 +161,19 @@ function Edicion({ pedido }: { pedido: Pedido }) {
         </aside>
       </div>
       {lineas.length > 0 && (
-        <button
+        <m.button
           type="button"
+          key={contarProductos(lineas)}
+          initial={{ scale: 1.06 }}
+          animate={{ scale: 1 }}
           onClick={() => setVerPedido(true)}
           className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 flex min-h-14 items-center justify-between rounded-full bg-cacao px-6 font-extrabold text-crema shadow-lg lg:hidden"
         >
           <span>Ver {plural(contarProductos(lineas), 'producto', 'productos')}</span>
           <span className="tabular-nums">{dinero(totalComanda(lineas))}</span>
-        </button>
+        </m.button>
       )}
+      <AnimatePresence>
       {verPedido && (
         <Hoja
           titulo={numero === null ? 'Pedido' : `Pedido ${numero}`}
@@ -173,6 +182,8 @@ function Edicion({ pedido }: { pedido: Pedido }) {
           {panel}
         </Hoja>
       )}
+      </AnimatePresence>
+      <AnimatePresence>
       {eligiendo && (
         <OpcionesProducto
           key={eligiendo.linea?.id ?? eligiendo.producto.id}
@@ -181,6 +192,7 @@ function Edicion({ pedido }: { pedido: Pedido }) {
           alCerrar={() => setEligiendo(null)}
         />
       )}
+      </AnimatePresence>
     </>
   )
 }
@@ -207,8 +219,16 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
   return (
     <>
       <ul className="divide-y divide-linea">
+        <AnimatePresence initial={false}>
         {lineas.map((l) => (
-          <li key={l.id} className="py-3 first:pt-0">
+          <m.li
+            key={l.id}
+            layout
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -60 }}
+            className="py-3 first:pt-0"
+          >
             <div className="flex justify-between gap-3">
               <p className="font-bold">{resumenLinea(l)}</p>
               <span className="tabular-nums">{dinero(totalLinea(l))}</span>
@@ -239,12 +259,13 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
                 onClick={() => cambiar(lineas.filter((x) => x.id !== l.id))}
               />
             </div>
-          </li>
+          </m.li>
         ))}
+        </AnimatePresence>
       </ul>
       <div className="mt-2 flex items-baseline justify-between border-t-2 border-cacao pt-3 text-2xl font-extrabold">
         <span>Total</span>
-        <span className="tabular-nums">{dinero(totalComanda(lineas))}</span>
+        <Rodante valor={totalComanda(lineas)} />
       </div>
       <div className="mt-4 space-y-2">
         <Aviso>{error}</Aviso>
@@ -253,7 +274,11 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
           ocupado={ocupado}
           disabled={sinCambios}
           onClick={async () => {
-            if (await ejecutar(() => guardarPedido(comandas, pedido, menu, usuario))) {
+            const guardada = await ejecutar(async () => {
+              const n = await guardarPedido(comandas, pedido, menu, usuario)
+              avisar(`Comanda ${n} guardada`)
+            })
+            if (guardada) {
               limpiar()
               void ir('/operacion')
             }

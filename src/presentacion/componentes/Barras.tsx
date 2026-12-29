@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m'
 import type { Grupo } from '../../dominio/reportes'
 import { dinero } from '../../dominio/formato'
 
@@ -35,9 +36,11 @@ export function Barras({
               </span>
             </div>
             <div className="mt-1 h-2.5 bg-trigo-claro" aria-hidden>
-              <div
+              <m.div
                 className="h-full rounded-r-sm bg-corteza"
-                style={{ width: `${(g[medida] / mayor) * 100}%` }}
+                initial={{ width: 0 }}
+                animate={{ width: `${(g[medida] / mayor) * 100}%` }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
               />
             </div>
           </li>

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { KeyRound, Plus, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -10,7 +11,8 @@ import {
   PERMISOS_INICIALES,
   usuarioValido,
 } from '../../dominio/usuarios'
-import { Aviso, Boton, Campo, Cargando, Encabezado, Hoja, Interruptor, Vacio } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton, Campo, Cargando, Encabezado, Interruptor, Vacio } from '../componentes/ui'
 import { useServicios } from '../contexto'
 import { useAccion, useObservado } from '../ganchos'
 import { campoNombre } from './campos'
@@ -48,8 +50,12 @@ export function Equipo() {
           <Mesera key={m.id} mesera={m} alCambiarClave={() => setCambiando(m)} />
         ))}
       </ul>
-      {creando && <NuevaMesera alCerrar={() => setCreando(false)} />}
-      {cambiando && <CambiarClave mesera={cambiando} alCerrar={() => setCambiando(null)} />}
+      <AnimatePresence>
+        {creando && <NuevaMesera alCerrar={() => setCreando(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {cambiando && <CambiarClave mesera={cambiando} alCerrar={() => setCambiando(null)} />}
+      </AnimatePresence>
     </>
   )
 }

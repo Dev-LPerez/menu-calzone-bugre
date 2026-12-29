@@ -1,7 +1,8 @@
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { Ban, ClipboardList, Pencil, Plus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { dinero } from '../../dominio/formato'
 import type { Comanda } from '../../dominio/modelo'
 import { hora } from '../../dominio/tiempo'
 import { puede } from '../../dominio/usuarios'
@@ -9,6 +10,7 @@ import { DetalleLineas } from '../componentes/DetalleLineas'
 import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
 import { useServicios } from '../contexto'
 import { useObservado } from '../ganchos'
+import { Rodante } from '../componentes/Rodante'
 import { Anular } from './Anular'
 import { Cobrar } from './Cobrar'
 import { useUsuario } from './sesion'
@@ -38,8 +40,17 @@ export function Comandas() {
         </Vacio>
       )}
       <ul className="grid items-start gap-4 md:grid-cols-2">
+        <AnimatePresence mode="popLayout">
         {abiertas?.map((c) => (
-          <li key={c.id} className="rounded-xl border border-linea bg-white">
+          <m.li
+            key={c.id}
+            layout
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, x: 80 }}
+            transition={{ type: 'spring', duration: 0.45, bounce: 0.2 }}
+            className="rounded-xl border border-linea bg-white"
+          >
             <div className="flex items-center gap-3 border-b border-dashed border-[#b99b74] px-4 py-2">
               <span className="text-3xl font-extrabold tabular-nums">{c.numero}</span>
               <span className="min-w-0 flex-1 text-sm leading-tight text-corteza">
@@ -68,7 +79,7 @@ export function Comandas() {
             <div className="p-4">
               <DetalleLineas lineas={c.lineas} />
               <div className="mt-4 flex items-center justify-between gap-3">
-                <span className="text-xl font-extrabold tabular-nums">{dinero(c.total)}</span>
+                <Rodante valor={c.total} className="text-xl font-extrabold" />
                 {puede(usuario, 'cobrar') && (
                   <Boton icono={Wallet} onClick={() => setCobrando(c)}>
                     Cobrar
@@ -76,11 +87,16 @@ export function Comandas() {
                 )}
               </div>
             </div>
-          </li>
+          </m.li>
         ))}
+        </AnimatePresence>
       </ul>
-      {cobrando && <Cobrar comanda={cobrando} alCerrar={() => setCobrando(null)} />}
-      {anulando && <Anular comanda={anulando} alCerrar={() => setAnulando(null)} />}
+      <AnimatePresence>
+        {cobrando && <Cobrar comanda={cobrando} alCerrar={() => setCobrando(null)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {anulando && <Anular comanda={anulando} alCerrar={() => setAnulando(null)} />}
+      </AnimatePresence>
     </>
   )
 }

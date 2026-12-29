@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { ArrowDown, ArrowUp, Pencil, Plus, Tags, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { nuevoId } from '../../aplicacion/id'
@@ -6,7 +7,8 @@ import { plural } from '../../dominio/formato'
 import { mover } from '../../dominio/menu'
 import type { Categoria } from '../../dominio/modelo'
 import { Confirmar } from '../componentes/Confirmar'
-import { Aviso, Boton, BotonIcono, Campo, Hoja, Vacio } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton, BotonIcono, Campo, Vacio } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { campoNombre } from './campos'
@@ -63,12 +65,15 @@ export function Categorias() {
           </li>
         ))}
       </ul>
+      <AnimatePresence>
       {editando && (
         <Formulario
           categoria={editando === 'nueva' ? null : editando}
           alCerrar={() => setEditando(null)}
         />
       )}
+      </AnimatePresence>
+      <AnimatePresence>
       {borrando && (
         <Confirmar
           titulo="Eliminar categoría"
@@ -78,6 +83,7 @@ export function Categorias() {
           alCerrar={() => setBorrando(null)}
         />
       )}
+      </AnimatePresence>
     </>
   )
 }

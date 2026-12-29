@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { ChevronDown, History, ReceiptText } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Pagina } from '../../aplicacion/puertos'
@@ -5,7 +6,8 @@ import { dinero } from '../../dominio/formato'
 import type { Comanda } from '../../dominio/modelo'
 import { fechaHora } from '../../dominio/tiempo'
 import { DetalleLineas } from '../componentes/DetalleLineas'
-import { Aviso, Boton, Cargando, Encabezado, Hoja, Vacio } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Aviso, Boton, Cargando, Encabezado, Vacio } from '../componentes/ui'
 import { useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { Pestanas } from './Pestanas'
@@ -120,7 +122,9 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
           )}
         </div>
       </details>
-      {comprobante && <Comprobante comanda={c} alCerrar={() => setComprobante(false)} />}
+      <AnimatePresence>
+        {comprobante && <Comprobante comanda={c} alCerrar={() => setComprobante(false)} />}
+      </AnimatePresence>
     </li>
   )
 }

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { Pencil, Plus, Trash2, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { dinero } from '../../dominio/formato'
@@ -84,12 +85,15 @@ function Productos({ esAdmin }: { esAdmin: boolean }) {
           </ul>
         </section>
       ))}
+      <AnimatePresence>
       {editando && (
         <FormularioProducto
           producto={editando === 'nuevo' ? null : editando}
           alCerrar={() => setEditando(null)}
         />
       )}
+      </AnimatePresence>
+      <AnimatePresence>
       {borrando && (
         <Confirmar
           titulo="Eliminar producto"
@@ -99,6 +103,7 @@ function Productos({ esAdmin }: { esAdmin: boolean }) {
           alCerrar={() => setBorrando(null)}
         />
       )}
+      </AnimatePresence>
     </>
   )
 }

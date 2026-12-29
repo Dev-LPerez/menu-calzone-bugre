@@ -10,12 +10,15 @@ import {
   Utensils,
   type LucideIcon,
 } from 'lucide-react'
+import { domMax, LazyMotion, MotionConfig } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useEffect } from 'react'
-import { Navigate, NavLink, Route, Routes } from 'react-router'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { SinConexion } from '../componentes/SinConexion'
 import { Aviso, Boton, Cargando, Encabezado } from '../componentes/ui'
 import { ContextoDatos, useDatos, useLectura, useServicios } from '../contexto'
 import { useAccion, useObservado } from '../ganchos'
+import { Avisos } from './avisos'
 import { useBorrador } from './borrador'
 import { Comandas } from './Comandas'
 import { Costos } from './Costos'
@@ -45,6 +48,17 @@ const SECUNDARIOS: Enlace[] = [
 ]
 
 export function Operacion() {
+  // Quien pide menos movimiento en su equipo ve los cambios directos.
+  return (
+    <LazyMotion features={domMax} strict>
+      <MotionConfig reducedMotion="user">
+        <Sesionada />
+      </MotionConfig>
+    </LazyMotion>
+  )
+}
+
+function Sesionada() {
   const servicios = useServicios()
   const lectura = useLectura()
   const sesion = useSesion((s) => s.sesion)
@@ -78,16 +92,25 @@ export function Operacion() {
     <ContextoDatos value={{ menu: menu.dato, negocio: negocio.dato ?? null }}>
       <SinConexion>Sin conexión. No se puede guardar ni cobrar.</SinConexion>
       <Armazon />
+      <Avisos />
     </ContextoDatos>
   )
 }
 
 function Armazon() {
   const esAdmin = useUsuario().rol === 'admin'
+  const { pathname } = useLocation()
   return (
     <div className="lg:flex">
       <Barra />
       <main className="mx-auto w-full max-w-5xl min-w-0 px-4 pt-5 pb-28 lg:px-8 lg:pb-10">
+        {/* Solo opacidad: un desplazamiento movería los botones fijos de la pantalla. */}
+        <m.div
+          key={pathname}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.22 }}
+        >
         <Routes>
           <Route index element={<Comandas />} />
           <Route path="comanda/:id" element={<EditorComanda />} />
@@ -104,6 +127,7 @@ function Armazon() {
           )}
           <Route path="*" element={<Navigate to="/operacion" replace />} />
         </Routes>
+        </m.div>
       </main>
     </div>
   )
@@ -112,6 +136,7 @@ function Armazon() {
 function Barra() {
   const { negocio } = useDatos()
   const usuario = useUsuario()
+  const { pathname } = useLocation()
   const principales =
     usuario.rol === 'admin' ? [COMANDAS, HISTORIAL, REPORTES, MENU] : [COMANDAS, MENU]
   const enCelular = [
@@ -131,8 +156,11 @@ function Barra() {
             end={a === '/operacion'}
             className="group flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-bold text-corteza aria-[current=page]:text-cacao"
           >
-            <span className="rounded-full px-4 py-1 group-aria-[current=page]:bg-trigo">
-              <Icono className="size-5" aria-hidden />
+            <span className="relative rounded-full px-4 py-1">
+              {(a === '/operacion' ? pathname === a : pathname.startsWith(a)) && (
+                <m.span layoutId="marca-barra" className="absolute inset-0 rounded-full bg-trigo" />
+              )}
+              <Icono className="relative size-5" aria-hidden />
             </span>
             {nombre}
           </NavLink>

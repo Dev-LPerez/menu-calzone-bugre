@@ -4,7 +4,8 @@ import { nuevoId } from '../../aplicacion/id'
 import { adicionesParaLinea, armarLinea, totalLinea } from '../../dominio/comanda'
 import { dinero } from '../../dominio/formato'
 import type { Linea, Producto } from '../../dominio/modelo'
-import { Boton, BotonIcono, Campo, Hoja } from '../componentes/ui'
+import { Hoja } from '../componentes/Hoja'
+import { Boton, BotonIcono, Campo } from '../componentes/ui'
 import { useDatos } from '../contexto'
 
 /** Elige tamaño, adiciones, cantidad y nota de un producto. */

@@ -1,12 +1,10 @@
-import { CircleAlert, LoaderCircle, X, type LucideIcon } from 'lucide-react'
+import { CircleAlert, LoaderCircle, type LucideIcon } from 'lucide-react'
 import {
-  useEffect,
+  cloneElement,
   useId,
-  useRef,
   type ButtonHTMLAttributes,
   type ReactElement,
   type ReactNode,
-  cloneElement,
 } from 'react'
 
 const VARIANTES = {
@@ -166,51 +164,6 @@ export function Interruptor({
         />
       </span>
     </button>
-  )
-}
-
-/** Hoja que sube desde abajo en el celular y se centra en pantallas grandes. */
-export function Hoja({
-  titulo,
-  alCerrar,
-  children,
-  pie,
-}: {
-  titulo: string
-  alCerrar: () => void
-  children: ReactNode
-  pie?: ReactNode
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const idTitulo = useId()
-  useEffect(() => {
-    const dialogo = ref.current
-    if (dialogo && !dialogo.open) dialogo.showModal()
-    return () => dialogo?.close()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby={idTitulo}
-      onCancel={(e) => {
-        if (e.target !== e.currentTarget) return
-        e.preventDefault()
-        alCerrar()
-      }}
-      onMouseDown={(e) => e.target === e.currentTarget && alCerrar()}
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none rounded-t-2xl bg-crema p-0 backdrop:bg-cacao-hondo/60 sm:m-auto sm:max-w-lg sm:rounded-2xl"
-    >
-      <div className="flex max-h-[92dvh] flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-linea py-2 pr-2 pl-5">
-          <h2 id={idTitulo} className="text-lg font-extrabold">
-            {titulo}
-          </h2>
-          <BotonIcono icono={X} nombre="Cerrar ventana" onClick={alCerrar} />
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {pie && <footer className="border-t border-linea p-4">{pie}</footer>}
-      </div>
-    </dialog>
   )
 }
 
