@@ -52,6 +52,8 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - Identificador de la comanda, opcional y de texto libre, para saber de quién es: "La mesa tal", "Señores de rosado", "Joven de gorra", "Mesa de 6".
 - La confirmación, si el cliente no tiene internet, llega cuando lo recupere.
 - Editar desde "Mi pedido": cambiar tamaño, adiciones y nota sin borrar y volver a armar.
-- Sin duplicados: si el pedido ya tiene comanda registrada, leer de nuevo el QR o el código actualiza esa comanda. Por definir: qué pasa si la mesera ya la había cambiado, o si ya está cobrada o anulada.
+- Sin duplicados: si el pedido ya tiene comanda registrada, leer de nuevo el QR o el código actualiza esa comanda. Si la mesera ya la había cambiado, se le muestran las diferencias y ella confirma. Si ya está cobrada o anulada, se abre una nueva con lo que falte.
 - "Recomendado de la casa": el administrador marca productos para destacarlos.
-- Descuento por producto: el administrador pone el precio y un descuento. El dueño quiere usarlo para anunciar los precios a los que va a subir sin que el cambio sorprenda. Por definir el texto que ve el cliente: tachar un precio que nunca se cobró puede contar como publicidad engañosa (Ley 1480); "Precio de lanzamiento" con el precio que viene logra lo mismo sin ese riesgo.
+- Descuento por producto: el administrador pone el precio y un descuento, y el cliente lo ve como "descuento". El uso que se le dé queda a criterio del administrador (decidido).
+- Administrador: mejorar la experiencia de los reportes.
+- Al construir estas ideas, validar todo con la skill `taste-skill`.
