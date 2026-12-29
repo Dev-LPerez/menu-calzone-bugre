@@ -1,3 +1,4 @@
+import { codificarLista, descifrarLista, agregarEleccion } from '../src/dominio/lista'
 import { describe, expect, test } from 'vitest'
 import { agregarLinea, armarLinea, noDisponibles, totalComanda } from '../src/dominio/comanda'
 import { claveAdicion, claveProducto, claveTamano } from '../src/dominio/costos'
@@ -53,6 +54,34 @@ describe('precio que ve el cliente', () => {
     const adiciones = adicionesDe(conTamanos, menu)
     expect(precioElegido(conTamanos, 'gr', adiciones, ['suelta'])).toBe(18_000)
     expect(precioElegido(conTamanos, null, adiciones, [])).toBe(8_000)
+  })
+})
+
+describe('pedido del cliente', () => {
+  const eleccion = {
+    id: 'a',
+    productoId: conTamanos.id,
+    tamanoId: 'gr',
+    adiciones: ['suelta'],
+    cantidad: 2,
+    nota: 'sin cebolla. bien ~ asado',
+  }
+  test('lo que se codifica se recupera igual', () => {
+    const { elecciones, perdidas } = descifrarLista(codificarLista([eleccion]), menu, () => 'a')
+    expect(perdidas).toBe(0)
+    expect(elecciones).toEqual([eleccion])
+  })
+  test('descarta lo que no está en el menú y lo cuenta', () => {
+    const texto = `noexis...1.~${codificarLista([{ ...eleccion, adiciones: ['fantasma'] }])}~basura`
+    const { elecciones, perdidas } = descifrarLista(texto, menu, () => 'a')
+    expect(elecciones).toHaveLength(1)
+    expect(elecciones[0]!.adiciones).toEqual([])
+    expect(perdidas).toBe(3)
+  })
+  test('lo repetido suma cantidad', () => {
+    const lista = agregarEleccion([eleccion], { ...eleccion, id: 'b', cantidad: 1 })
+    expect(lista).toHaveLength(1)
+    expect(lista[0]!.cantidad).toBe(3)
   })
 })
 
