@@ -36,6 +36,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF38 | El administrador marca productos como recomendados; el menú los destaca. |
 | RF39 | El administrador pone un descuento por producto; el cliente ve el precio anterior tachado y el nuevo. |
 | RF41 | Al cobrar, el cliente ve "Pago recibido"; lo pagado pasa a "Ya pagado" y el total, el QR y el código llevan solo lo nuevo. El cliente puede borrar lo ya pagado. |
+| RF47 | Desde Configuración, descarga una plantilla de Excel e importa el menú (negocio, categorías, productos, adiciones y costos), revisando antes los cambios. No borra nada. |
 | RF46 | Descarga el informe del período en PDF (cifras, gráficos y tablas) o en Excel con gráficos editables. |
 | RF40 | El reporte compara con el período anterior a la misma hora, grafica cuándo se vendió y resume lo que conviene decidir. |
 

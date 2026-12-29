@@ -1,4 +1,5 @@
 import type { Cambio } from '../dominio/correccion'
+import type { Hojas } from '../dominio/importacion'
 import type { Informe } from '../dominio/informe'
 import type {
   AdicionGeneral,
@@ -160,7 +161,13 @@ export interface Exportador {
   excel(informe: Informe): Promise<Blob>
 }
 
+export interface Importador {
+  plantilla(): Promise<Blob>
+  leer(archivo: File): Promise<Hojas>
+}
+
 export interface ServiciosOperacion {
+  importador: Importador
   exportador: Exportador
   sesion: Sesion
   edicion: EdicionMenu

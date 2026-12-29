@@ -5,6 +5,7 @@ import {
   Ellipsis,
   History,
   LogOut,
+  Settings,
   Store,
   Users,
   Utensils,
@@ -21,6 +22,7 @@ import { useAccion, useObservado } from '../ganchos'
 import { Avisos } from './avisos'
 import { useBorrador } from './borrador'
 import { Comandas } from './Comandas'
+import { Configuracion } from './Configuracion'
 import { Costos } from './Costos'
 import { EditorComanda } from './EditorComanda'
 import { Entrar } from './Entrar'
@@ -47,6 +49,7 @@ const SECUNDARIOS: Enlace[] = [
   { a: '/operacion/costos', nombre: 'Costos', icono: Coins },
   { a: '/operacion/equipo', nombre: 'Equipo', icono: Users },
   { a: '/operacion/negocio', nombre: 'Negocio y QR', icono: Store },
+  { a: '/operacion/configuracion', nombre: 'Configuración', icono: Settings },
 ]
 
 export function Operacion() {
@@ -126,6 +129,7 @@ function Armazon() {
               <Route path="costos" element={<Costos />} />
               <Route path="equipo" element={<Equipo />} />
               <Route path="negocio" element={<NegocioYQr />} />
+              <Route path="configuracion" element={<Configuracion />} />
             </>
           )}
           <Route path="*" element={<Navigate to="/operacion" replace />} />
