@@ -67,8 +67,11 @@ Entre por `http://IP-DEL-COMPUTADOR:5173`. Después de cambiar código, repita e
 
 Hacen falta una cuenta de Firebase y una de Netlify, ambas en su plan gratuito.
 
-1. **Firebase:** cree un proyecto. Active Authentication con "Correo electrónico/contraseña" y cree
-   la base de Firestore en modo de producción.
+1. **Firebase:** en la consola, cree un proyecto (no hace falta Google Analytics).
+   - Authentication: active "Correo electrónico/contraseña".
+   - Firestore: cree la base `(default)` en modo de producción, en la región `us-east1`. La
+     región no se puede cambiar después.
+   - Configuración del proyecto: agregue una app web. De ahí salen los valores de `.env.example`.
 2. **Reglas e índices:** con los contenedores encendidos:
 
    ```bash
@@ -95,6 +98,21 @@ Hacen falta una cuenta de Firebase y una de Netlify, ambas en su plan gratuito.
 
 Después de publicar, pruebe en dos celulares: en uno arme un pedido y en el otro use
 **Recibir pedido > Escanear QR**. Con `https` la cámara se ve dentro de la aplicación; el
-navegador pide permiso la primera vez. Para que las listas vencidas se borren solas, cree en
-Firestore una política TTL sobre el campo `creada` de la colección `listas` (borra poco después
-de esa fecha; la aplicación ya las ignora a las 3 horas).
+navegador pide permiso la primera vez.
+
+### App Check
+
+Impide que un programa ajeno use la base para crear pedidos basura. Actívelo cuando la página ya
+funcione publicada.
+
+1. En Google Cloud, en el mismo proyecto, cree una clave de reCAPTCHA Enterprise de tipo sitio web
+   con el dominio de Netlify.
+2. En Firebase, App Check, registre la app web con esa clave.
+3. En Netlify agregue `VITE_RECAPTCHA_SITE_KEY` con la clave y vuelva a publicar.
+4. Cuando App Check muestre las solicitudes como verificadas, pulse **Aplicar** en Firestore.
+
+### Limpieza de datos
+
+No use políticas TTL: exigen activar la facturación. Los pedidos con código ocupan como máximo
+10.000 documentos, porque un código vencido se vuelve a usar. Las constancias de pedido (`recibos`)
+son pequeñas y caben años en el plan gratuito.

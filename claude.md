@@ -36,7 +36,7 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - El primer administrador se crea con un comando que recibe usuario y contraseña, sin guardarlos en archivos.
 - El panel genera el QR con la URL del menú.
 - Dejar un script para pasar el menú del emulador al Firebase real.
-- Seguridad del código de pedido (`listas`): es lo único que se escribe sin iniciar sesión, así que alguien malintencionado puede crear listas basura, gastar cuota y ocupar códigos. Al conectar Firebase, activar App Check y revisar el límite. También falta borrar las listas vencidas (política TTL sobre `creada`).
+- Seguridad del código de pedido (`listas`): es lo único que se escribe sin iniciar sesión, así que alguien malintencionado puede crear listas basura, gastar cuota y ocupar códigos. Al conectar Firebase, activar App Check y revisar el límite. App Check ya está en el código; se activa con `VITE_RECAPTCHA_SITE_KEY` (README). Sin TTL: exige facturación, y las listas vencidas se reutilizan.
 
 ## Rediseño (2026-12-29, hecho en la rama `rediseno-menu`, falta que se apruebe para pasarlo a `main`)
 
@@ -49,4 +49,4 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 ## Ideas de la reunión (2026-12-29, construidas en `rediseno-menu`, RF34 a RF40 en `docs/requerimientos.md`)
 
 - El descuento se muestra como "descuento"; su uso queda a criterio del administrador (decidido).
-- Las constancias de pedido (`recibos`) no se borran solas: al conectar Firebase, ponerles política TTL sobre `actualizado`.
+- Las constancias de pedido (`recibos`) no se borran solas. Caben años en el plan gratuito; no usar TTL porque exige facturación.
