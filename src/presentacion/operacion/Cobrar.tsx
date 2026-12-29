@@ -175,6 +175,8 @@ function Montos({
   valor: number
   alCambiar: (valor: number) => void
 }) {
+  // Lo escrito se conserva aunque a medio camino coincida con un botón.
+  const [escrito, setEscrito] = useState('')
   return (
     <>
       <p className="font-bold">{titulo}</p>
@@ -183,8 +185,11 @@ function Montos({
           <button
             key={v}
             type="button"
-            aria-pressed={valor === v}
-            onClick={() => alCambiar(v)}
+            aria-pressed={!escrito && valor === v}
+            onClick={() => {
+              setEscrito('')
+              alCambiar(v)
+            }}
             className="min-h-12 flex-1 rounded-full border-2 border-linea bg-white px-4 font-extrabold whitespace-nowrap tabular-nums aria-pressed:border-cacao aria-pressed:bg-trigo-claro"
           >
             {v === total ? 'Exacto' : dinero(v)}
@@ -196,8 +201,13 @@ function Montos({
         inputMode="numeric"
         aria-label={otro}
         placeholder={otro}
-        value={valor && !rapidos.includes(valor) ? valor : ''}
-        onChange={(e) => alCambiar(Number(soloDigitos(e.target.value)))}
+        maxLength={11}
+        value={escrito}
+        onChange={(e) => {
+          const digitos = soloDigitos(e.target.value)
+          setEscrito(digitos)
+          alCambiar(Number(digitos))
+        }}
       />
     </>
   )
