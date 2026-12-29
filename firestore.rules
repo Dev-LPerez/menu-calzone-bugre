@@ -78,8 +78,10 @@ service cloud.firestore {
     // adivinar que solo conoce el celular que armó el pedido.
     match /recibos/{pedidoId} {
       allow get: if true;
-      allow create, update: if puede('comandas')
-        && request.resource.data.keys().hasOnly(['comandas', 'numero', 'actualizado'])
+      allow create, update: if (puede('comandas') || puede('cobrar'))
+        && request.resource.data.keys().hasOnly(['comandas', 'numero', 'actualizado', 'pagada'])
+        && (!('pagada' in request.resource.data)
+          || request.resource.data.pagada.keys().hasOnly(['numero', 'total', 'lineas']))
         && request.resource.data.comandas is list
         && request.resource.data.comandas.size() > 0
         && request.resource.data.comandas.size() <= 20

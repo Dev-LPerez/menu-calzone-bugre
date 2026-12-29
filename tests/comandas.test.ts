@@ -1,5 +1,5 @@
 import { assertFails } from '@firebase/rules-unit-testing'
-import { deleteDoc, doc, serverTimestamp, updateDoc, type Firestore } from 'firebase/firestore'
+import { deleteDoc, doc, getDoc, serverTimestamp, updateDoc, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import type { RepoComandas } from '../src/aplicacion/puertos'
 import type { Linea } from '../src/dominio/modelo'
@@ -147,3 +147,11 @@ test('una referencia demasiado larga se rechaza', async () => {
     repos.ana.crear('w', [linea()], 11_000, ana, { referencia: 'x'.repeat(61) }),
   ).rejects.toThrow()
 }, 20_000)
+
+test('al cobrar, el celular del cliente recibe lo pagado', async () => {
+  const pedidoId = 'abcdefghij0123456780'
+  await repos.ana.crear('p', [linea()], 11_000, ana, { pedidoId })
+  await repos.ana.cerrar('p', 1, 'efectivo', null, ana)
+  const recibo = (await getDoc(doc(bases.ana, 'recibos', pedidoId))).data()!
+  expect([recibo.pagada.numero, recibo.pagada.total, recibo.comandas]).toEqual([1, 11_000, ['p']])
+})

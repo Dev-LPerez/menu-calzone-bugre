@@ -1,4 +1,5 @@
 import {
+  arrayUnion,
   collection,
   doc,
   getDocFromServer,
@@ -91,10 +92,17 @@ const recibo = (pedidoId: Id) => doc(db, 'recibos', pedidoId)
  */
 async function anotar(tx: Transaction, pedidoId: Id | null | undefined, comandaId: Id) {
   if (!pedidoId) return () => {}
-  const previo = (await tx.get(recibo(pedidoId))).data()?.comandas as Id[] | undefined
+  const anterior = (await tx.get(recibo(pedidoId))).data()
+  const previo = anterior?.comandas as Id[] | undefined
   const lista = [...(previo ?? []).filter((id) => id !== comandaId), comandaId].slice(-20)
   return (numero: number) =>
-    void tx.set(recibo(pedidoId), { comandas: lista, numero, actualizado: serverTimestamp() })
+    void tx.set(recibo(pedidoId), {
+      comandas: lista,
+      numero,
+      actualizado: serverTimestamp(),
+      // Un cobro anterior no se pierde si el celular aún no lo ha visto.
+      ...(anterior?.pagada && { pagada: anterior.pagada }),
+    })
 }
 
 /** Solo se guardan los datos que existen. */
@@ -203,6 +211,18 @@ export const repoComandas: RepoComandas = {
         medioPago,
         tieneComprobante: comprobante !== null,
       })
+      // El celular del cliente pasa esto a "Ya pagado".
+      if (comanda.pedidoId)
+        tx.set(
+          recibo(comanda.pedidoId),
+          {
+            comandas: arrayUnion(id),
+            numero: comanda.numero,
+            actualizado: serverTimestamp(),
+            pagada: { numero: comanda.numero, total: comanda.total, lineas: comanda.lineas },
+          },
+          { merge: true },
+        )
     }, 2),
 
   anular: (id, razon, autor) =>

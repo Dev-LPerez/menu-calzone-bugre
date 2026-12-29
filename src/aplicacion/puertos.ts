@@ -28,6 +28,14 @@ export interface Registro {
   numero: number
   /** Cambia con cada guardado. */
   marca: number
+  /** La última comanda de este pedido que se cobró. */
+  pagada: Pagada | null
+}
+
+export interface Pagada {
+  numero: number
+  total: number
+  lineas: Linea[]
 }
 
 /** Lo que acompaña a las líneas de una comanda. */
