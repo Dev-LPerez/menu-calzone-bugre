@@ -43,5 +43,5 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - Skill `taste-skill`, en la rama `rediseno-menu`. Si choca con estas reglas, mandan estas.
 - La experiencia debe ser muy buena para el cliente y para quienes operan (mesera y administrador), con animaciones.
 - Menú del cliente: abre cada producto, elige tamaño, adiciones, cantidad y nota, y arma "Mi pedido" (se guarda 3 horas solo en su celular).
-- La mesera lo recibe con el QR (cámara del celular) o con un código de 4 números; se abre como comanda nueva sin guardar, que confirma de voz con el cliente. Nada llega a cocina sin que la mesera guarde.
+- La mesera lo recibe con "Escanear QR" (cámara en vivo solo con https; en local toma una foto) o con un código de 4 números; se abre como comanda nueva sin guardar, que confirma de voz con el cliente. Nada llega a cocina sin que la mesera guarde.
 - Animaciones: GSAP en el menú del cliente (se descarga aparte, después de mostrar el menú) y Motion en la operación. Respetan "reducir movimiento".

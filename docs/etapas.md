@@ -43,3 +43,8 @@
 - La mesera lo recibe como comanda nueva sin guardar y la confirma de voz (RF33).
 - Verificado: 37 pruebas, incluidas las reglas de las listas, y 51 casos de uso en navegador. El escaneo con la cámara de un celular real no se ha probado.
 - Pendiente de seguridad anotado en `CLAUDE.md`.
+
+## Escáner de QR en la operación (2026-12-29, rama `rediseno-menu`)
+
+- "Escanear QR" en Recibir pedido: cámara en vivo con `https`; sin él, foto del QR.
+- Verificado sobre la versión compilada: cámara simulada (abre la comanda y se apaga después), foto por `http` desde la IP de la red, permiso negado, 38 pruebas y 51 casos de uso. Falta probar con la cámara de un celular real y en Netlify.

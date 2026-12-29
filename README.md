@@ -79,3 +79,9 @@ Hacen falta una cuenta de Firebase y una de Netlify, ambas en su plan gratuito.
 5. **Netlify:** importe el repositorio de GitHub. La compilación ya está en `netlify.toml`. En las
    variables de entorno agregue las de `.env.example`, con los valores de la app web de Firebase.
 6. **QR:** entre a `/operacion` en la dirección publicada e imprima el QR desde Negocio y QR.
+
+Después de publicar, pruebe en dos celulares: en uno arme un pedido y en el otro use
+**Recibir pedido > Escanear QR**. Con `https` la cámara se ve dentro de la aplicación; el
+navegador pide permiso la primera vez. Para que las listas vencidas se borren solas, cree en
+Firestore una política TTL sobre el campo `creada` de la colección `listas` (borra poco después
+de esa fecha; la aplicación ya las ignora a las 3 horas).
