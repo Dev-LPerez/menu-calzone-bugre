@@ -1,10 +1,162 @@
 rules_version = '2';
 
-// Todo cerrado. Cada etapa abre solo lo que necesite (RNF11, RNF16).
+// La barrera real de permisos (RNF11). Lo que no aparece aquí está cerrado.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    function ruta(coleccion, id) {
+      return /databases/$(database)/documents/$(coleccion)/$(id);
+    }
+    function miId() {
+      return get(ruta('accesos', request.auth.uid)).data.usuarioId;
+    }
+    function yo() {
+      return get(ruta('usuarios', miId())).data;
+    }
+    // Compara el uid para que una cuenta anulada no sirva (RF26).
+    function activo() {
+      return request.auth != null
+        && exists(ruta('accesos', request.auth.uid))
+        && yo().activo == true
+        && yo().uid == request.auth.uid;
+    }
+    function admin() {
+      return activo() && yo().rol == 'admin';
+    }
+    function puede(permiso) {
+      return activo() && (yo().rol == 'admin' || yo().permisos[permiso] == true);
+    }
+    function cambiadas() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // --- Menú público ---
+    match /negocio/{id} {
+      allow get: if true;
+      allow write: if admin();
+    }
+    match /categorias/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /adicionesGenerales/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if admin();
+      allow update: if puede('agotados')
+        && cambiadas().hasOnly(['agotado'])
+        && request.resource.data.agotado is bool;
+    }
+    match /fotos/{id} {
+      allow get: if true;
+      allow write: if admin();
+    }
+
+    // --- Usuarios ---
+    // Solo dice qué versión de cuenta usa un nombre de usuario; hace falta antes de entrar.
+    match /logins/{usuario} {
+      allow get: if true;
+      allow create, update: if admin();
+    }
+    match /accesos/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, delete: if admin();
+    }
+    match /usuarios/{id} {
+      allow get: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow read: if admin();
+      // Desde la aplicación solo se crean y cambian meseras.
+      allow create: if admin() && request.resource.data.rol == 'mesera';
+      allow update: if admin()
+        && resource.data.rol == 'mesera'
+        && request.resource.data.rol == 'mesera'
+        && request.resource.data.usuario == resource.data.usuario;
+    }
+
+    // --- Costos: nunca los ve una mesera (RNF16) ---
+    match /costos/{id} {
+      allow read: if admin();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['clave', 'valor', 'desde'])
+        && request.resource.data.clave is string
+        && request.resource.data.valor is int
+        && request.resource.data.valor >= 0
+        && request.resource.data.desde == request.time;
+    }
+
+    // --- Comandas ---
+    match /contadores/comandas {
+      allow get: if activo();
+      allow create: if puede('comandas')
+        && request.resource.data.keys().hasOnly(['ultimo'])
+        && request.resource.data.ultimo == 1;
+      allow update: if puede('comandas')
+        && cambiadas().hasOnly(['ultimo'])
+        && request.resource.data.ultimo == resource.data.ultimo + 1;
+    }
+    match /comandas/{id} {
+      function numeroSiguiente() {
+        let contador = ruta('contadores', 'comandas');
+        return exists(contador) ? get(contador).data.ultimo + 1 : 1;
+      }
+      function pedidoValido() {
+        let d = request.resource.data;
+        return d.lineas is list && d.lineas.size() > 0 && d.lineas.size() <= 100
+          && d.total is int && d.total >= 0;
+      }
+      function firmada() {
+        let d = request.resource.data;
+        return d.fin == request.time && d.finPorId == miId() && d.finPor == yo().nombre;
+      }
+
+      allow get: if activo();
+      allow list: if admin() || (activo() && resource.data.estado == 'abierta');
+
+      allow create: if puede('comandas')
+        && request.resource.data.keys().hasOnly(
+          ['numero', 'estado', 'lineas', 'total', 'meseraId', 'mesera', 'creada', 'version'])
+        && request.resource.data.estado == 'abierta'
+        && request.resource.data.version == 1
+        && request.resource.data.creada == request.time
+        && request.resource.data.meseraId == miId()
+        && request.resource.data.mesera == yo().nombre
+        && pedidoValido()
+        // El número sale del contador y lo adelanta en la misma transacción (RNF09).
+        && request.resource.data.numero == numeroSiguiente()
+        && getAfter(ruta('contadores', 'comandas')).data.ultimo == request.resource.data.numero;
+
+      // Cerrada o anulada ya no cambia (RNF08).
+      allow update: if resource.data.estado == 'abierta' && (
+        (puede('comandas')
+          && cambiadas().hasOnly(['lineas', 'total', 'version'])
+          && request.resource.data.version == resource.data.version + 1
+          && pedidoValido())
+        || (puede('cobrar')
+          && cambiadas().hasOnly(
+            ['estado', 'fin', 'finPorId', 'finPor', 'medioPago', 'tieneComprobante'])
+          && request.resource.data.estado == 'cerrada'
+          && request.resource.data.medioPago in ['efectivo', 'transferencia']
+          && request.resource.data.tieneComprobante is bool
+          && firmada())
+        || (puede('comandas')
+          && cambiadas().hasOnly(['estado', 'fin', 'finPorId', 'finPor', 'razon'])
+          && request.resource.data.estado == 'anulada'
+          && request.resource.data.razon is string
+          && request.resource.data.razon.size() >= 3
+          && request.resource.data.razon.size() <= 300
+          && firmada()));
+    }
+    match /comprobantes/{comandaId} {
+      allow get: if admin();
+      // Solo junto con el cierre de su comanda.
+      allow create: if puede('cobrar')
+        && request.resource.data.keys().hasOnly(['datos'])
+        && request.resource.data.datos is string
+        && get(ruta('comandas', comandaId)).data.estado == 'abierta'
+        && getAfter(ruta('comandas', comandaId)).data.estado == 'cerrada'
+        && getAfter(ruta('comandas', comandaId)).data.medioPago == 'transferencia';
     }
   }
 }

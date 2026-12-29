@@ -1,1 +1,18 @@
-{ "indexes": [], "fieldOverrides": [] }
+{
+  "indexes": [
+    {
+      "collectionGroup": "comandas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "fin", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "fotos", "fieldPath": "datos", "indexes": [] },
+    { "collectionGroup": "comprobantes", "fieldPath": "datos", "indexes": [] },
+    { "collectionGroup": "negocio", "fieldPath": "logo", "indexes": [] },
+    { "collectionGroup": "comandas", "fieldPath": "lineas", "indexes": [] }
+  ]
+}
