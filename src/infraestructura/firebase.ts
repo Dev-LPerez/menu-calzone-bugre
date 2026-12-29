@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app'
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 import {
   connectFirestoreEmulator,
   initializeFirestore,
@@ -23,6 +24,14 @@ export const usarEmulador = env.VITE_USE_EMULATORS === 'true'
 export const hostEmulador = window.location.hostname
 
 export const app = initializeApp(opciones)
+
+// App Check: deja pasar solo a esta página, no a programas que usen la clave pública.
+// Se activa en producción al definir la clave del sitio.
+if (!usarEmulador && env.VITE_RECAPTCHA_SITE_KEY)
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY),
+    isTokenAutoRefreshEnabled: true,
+  })
 
 export const db = initializeFirestore(app, {
   localCache: guardaEnDispositivo(window.location.pathname)
