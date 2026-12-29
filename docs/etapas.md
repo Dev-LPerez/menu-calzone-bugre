@@ -49,3 +49,13 @@
 - "Escanear QR" en Recibir pedido: cámara en vivo con `https`; sin él, foto del QR.
 - Verificado sobre la versión compilada: cámara simulada (abre la comanda y se apaga después), foto por `http` desde la IP de la red, permiso negado, 38 pruebas y 51 casos de uso. Falta probar con la cámara de un celular real y en Netlify.
 - Corrección (encontrada probando en un celular): al volver de la cámara, el servidor de desarrollo recargaba la página y la foto se perdía. Se añadió `MODO=movil` para servir la app compilada y un aviso mientras se lee la foto o si la página se recarga.
+
+## Revisión para iPhone (2026-12-29, rama `rediseno-menu`)
+
+- Probado con WebKit (motor de Safari) en Windows con medidas de iPhone, no en un iPhone real.
+- Corregido: en Safari se perdía el toque en "Agregar" si el precio estaba rodando.
+- Corregido: el ingreso se rendía al primer corte de conexión; ahora reintenta las lecturas.
+- Añadido: si la operación tarda más de 12 s en cargar, ofrece volver a cargar. Se vio quedarse girando y no se ha encontrado la causa.
+- Mejor corrida en WebKit: 50 de 51 casos (la otra es cómo WebKit devuelve el texto del nombre; en pantalla se ve bien). Otras corridas fallaron por cuelgues de la herramienta. En Chrome, 51 de 51.
+- Sin probar: cámara de un iPhone real, cámara en vivo con `https`.
+- Requiere iOS 16.4 o posterior.
