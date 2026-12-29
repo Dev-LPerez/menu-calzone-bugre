@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
 import { NOTA_MAXIMA } from '../../dominio/lista'
-import { adicionesDe, precioElegido } from '../../dominio/menu'
+import { adicionesDe, precioElegido, rebajar } from '../../dominio/menu'
 import type { Menu, Producto } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
 import { Foto } from '../componentes/Foto'
@@ -152,7 +152,12 @@ export function Detalle({
                     onChange={() => setTamanoId(t.id)}
                   />
                   <span className="font-bold">{t.nombre}</span>
-                  <span className="font-extrabold tabular-nums">{dinero(t.precio)}</span>
+                  <span className="text-right tabular-nums">
+                    {!!p.descuento && (
+                      <s className="mr-2 text-sm text-corteza">{dinero(t.precio)}</s>
+                    )}
+                    <span className="font-extrabold">{dinero(rebajar(t.precio, p))}</span>
+                  </span>
                 </label>
               ))}
             </fieldset>
@@ -201,6 +206,11 @@ export function Detalle({
         </div>
 
         <div className="border-t border-linea px-6 py-4">
+          {!!p.descuento && !p.agotado && (
+            <p className="mb-2 text-center font-extrabold text-tomate">
+              Descuento del {p.descuento} %
+            </p>
+          )}
           {p.agotado ? (
             <p className="text-center text-lg font-extrabold text-tomate">Agotado por ahora</p>
           ) : (

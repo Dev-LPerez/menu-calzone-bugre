@@ -128,6 +128,13 @@ function Fila({ producto: p, acciones }: { producto: Producto; acciones: React.R
               ? p.tamanos.map((t) => `${t.nombre} ${dinero(t.precio)}`).join(', ')
               : dinero(precioDesde(p))}
           </p>
+          {(!!p.descuento || p.recomendado) && (
+            <p className="text-sm font-bold text-tomate">
+              {[p.descuento ? `Descuento ${p.descuento} %` : '', p.recomendado ? 'Recomendado' : '']
+                .filter(Boolean)
+                .join(', ')}
+            </p>
+          )}
           {adiciones.length > 0 && (
             <p className="text-sm text-corteza">
               Adiciones: {adiciones.map((a) => `${a.nombre} ${dinero(a.precio)}`).join(', ')}

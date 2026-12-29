@@ -48,6 +48,10 @@ export interface Producto {
   tamanos: Opcion[]
   adiciones: Opcion[]
   agotado: boolean
+  /** El negocio lo destaca en el menú. */
+  recomendado?: boolean
+  /** Porcentaje que se rebaja del precio, de 0 a 90. */
+  descuento?: number
   /** Cambia con cada foto nueva. 0 significa sin foto. */
   fotoVersion: number
 }

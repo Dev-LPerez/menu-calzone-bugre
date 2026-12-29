@@ -1,3 +1,4 @@
+import { rebajar } from './menu'
 import type { Id, Linea, Menu, RegistroCosto } from './modelo'
 
 export const claveProducto = (id: Id) => `producto:${id}`
@@ -58,9 +59,9 @@ export const costeables = (menu: Menu): { titulo: string; items: Costeable[] }[]
             ? p.tamanos.map((t) => ({
                 clave: claveTamano(p.id, t.id),
                 nombre: `${p.nombre} (${t.nombre})`,
-                precio: t.precio,
+                precio: rebajar(t.precio, p),
               }))
-            : [{ clave: claveProducto(p.id), nombre: p.nombre, precio: p.precio }]),
+            : [{ clave: claveProducto(p.id), nombre: p.nombre, precio: rebajar(p.precio, p) }]),
           ...p.adiciones.map((a) => ({
             clave: claveAdicion(a.id),
             nombre: `${a.nombre}, adición de ${p.nombre}`,

@@ -1,7 +1,7 @@
 import { ArrowDown, Utensils, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
-import { precioDesde, seccionesDe, type Seccion } from '../../dominio/menu'
+import { precioDesde, precioLista, seccionesDe, type Seccion } from '../../dominio/menu'
 import type { Negocio, Producto } from '../../dominio/modelo'
 import { Foto } from '../componentes/Foto'
 import { SinConexion } from '../componentes/SinConexion'
@@ -23,7 +23,7 @@ export function MenuCliente() {
   const conectado = useConexion()
   const negocio = useObservado(lectura.observarNegocio)
   const { dato: menu, error } = useObservado(lectura.observarMenu)
-  const secciones = menu ? seccionesDe(menu) : []
+  const secciones = menu ? conRecomendados(seccionesDe(menu), menu.productos) : []
   const [abierto, setAbierto] = useState<{ id: string; origen: DOMRect } | null>(null)
   const producto = menu?.productos.find((p) => p.id === abierto?.id)
   const nombre = negocio.dato?.nombre
@@ -60,7 +60,9 @@ export function MenuCliente() {
           {menu && <BarraPedido menu={menu} alAbrir={() => setVerPedido(true)} />}
         </>
       )}
-      {menu && verPedido && <MiPedido menu={menu} alCerrar={() => setVerPedido(false)} />}
+      {menu && verPedido && (
+        <MiPedido menu={menu} alCerrar={() => setVerPedido(false)} />
+      )}
       {menu && abierto && producto && (
         <Detalle
           key={producto.id}
@@ -72,6 +74,20 @@ export function MenuCliente() {
       )}
     </>
   )
+}
+
+/** Lo que el negocio destaca va primero, además de estar en su categoría. */
+const conRecomendados = (secciones: Seccion[], productos: Producto[]): Seccion[] => {
+  const destacados = productos.filter((p) => p.recomendado && !p.agotado)
+  return destacados.length
+    ? [
+        {
+          categoria: { id: 'recomendados', nombre: 'La casa recomienda', orden: -1 },
+          productos: destacados,
+        },
+        ...secciones,
+      ]
+    : secciones
 }
 
 const irA = (id: string) =>
@@ -155,7 +171,7 @@ function Portada({ negocio, secciones }: { negocio: Negocio | null; secciones: S
 function Carta({ secciones, alAbrir }: { secciones: Seccion[]; alAbrir: Abrir }) {
   const ref = useRef<HTMLElement>(null)
   // Un cambio de precio no repite las entradas; solo un producto nuevo o quitado.
-  const ids = secciones.flatMap((s) => s.productos.map((p) => p.id)).join()
+  const ids = secciones.flatMap((s) => s.productos.map((p) => s.categoria.id + p.id)).join()
 
   useAnimacion(
     ({ gsap, ScrollTrigger }) => {
@@ -292,9 +308,19 @@ function Plato({ producto: p, alAbrir }: { producto: Producto; alAbrir: Abrir })
               {p.tamanos.length > 1 && (
                 <span className="block text-sm leading-none text-(--suave)">desde</span>
               )}
+              {!!p.descuento && (
+                <s className="block text-base leading-none text-(--suave) tabular-nums">
+                  {dinero(precioLista(p))}
+                </s>
+              )}
               <span className="text-2xl font-extrabold text-(--precio) tabular-nums">
                 {dinero(precioDesde(p))}
               </span>
+              {!!p.descuento && (
+                <span className="block text-sm font-extrabold text-(--precio)">
+                  Descuento {p.descuento} %
+                </span>
+              )}
             </span>
           </span>
           {p.descripcion && <span className="mt-2 block text-(--suave)">{p.descripcion}</span>}

@@ -1,5 +1,5 @@
 import { ErrorNegocio, type Id, type Linea, type Menu, type Opcion, type Producto } from './modelo'
-import { adicionesDe } from './menu'
+import { adicionesDe, rebajar } from './menu'
 
 export const RAZON_MINIMA = 3
 export const LINEAS_MAXIMAS = 100
@@ -51,7 +51,7 @@ export function armarLinea(
     categoriaId: p.categoriaId,
     categoria: menu.categorias.find((c) => c.id === p.categoriaId)?.nombre ?? 'Sin categoría',
     tamano: tamano && { id: tamano.id, nombre: tamano.nombre },
-    precio: mismoTamano ? base.precio : (tamano?.precio ?? p.precio),
+    precio: mismoTamano ? base.precio : rebajar(tamano?.precio ?? p.precio, p),
     adiciones: adicionesParaLinea(p, menu, base).filter((a) => s.adiciones.includes(a.id)),
     cantidad: s.cantidad,
     nota: s.nota.trim(),

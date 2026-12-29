@@ -11,8 +11,15 @@ export const adicionesDe = (p: Producto, menu: Menu): Opcion[] => [
     .map(({ id, nombre, precio }) => ({ id, nombre, precio })),
 ]
 
-export const precioDesde = (p: Producto) =>
+/** El precio después del descuento del producto, redondeado a cien pesos. */
+export const rebajar = (precio: number, p: Pick<Producto, 'descuento'>) =>
+  p.descuento ? Math.round((precio * (100 - p.descuento)) / 10_000) * 100 : precio
+
+/** El precio más bajo sin descuento. */
+export const precioLista = (p: Producto) =>
   p.tamanos.length ? Math.min(...p.tamanos.map((t) => t.precio)) : p.precio
+
+export const precioDesde = (p: Producto) => rebajar(precioLista(p), p)
 
 /** Lo que costaría un producto con el tamaño y las adiciones elegidas. */
 export const precioElegido = (
@@ -21,7 +28,7 @@ export const precioElegido = (
   adiciones: Opcion[],
   elegidas: Id[],
 ) =>
-  (p.tamanos.find((t) => t.id === tamanoId)?.precio ?? precioDesde(p)) +
+  rebajar(p.tamanos.find((t) => t.id === tamanoId)?.precio ?? precioLista(p), p) +
   adiciones.filter((a) => elegidas.includes(a.id)).reduce((suma, a) => suma + a.precio, 0)
 
 export interface Seccion {

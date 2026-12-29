@@ -22,6 +22,11 @@ const esquema = z
     precio: z.string(),
     tamanos: z.array(opcion),
     adiciones: z.array(opcion),
+    recomendado: z.boolean(),
+    descuento: z
+      .string()
+      .trim()
+      .regex(/^([1-8]?[0-9]|90)?$/, 'Un número de 0 a 90.'),
   })
   .superRefine((d, ctx) => {
     if (d.tamanos.length === 0 && !campoDinero.safeParse(d.precio).success)
@@ -59,6 +64,8 @@ export function FormularioProducto({
       precio: producto && !producto.tamanos.length ? String(producto.precio) : '',
       tamanos: producto?.tamanos.map(aTexto) ?? [],
       adiciones: producto?.adiciones.map(aTexto) ?? [],
+      recomendado: producto?.recomendado ?? false,
+      descuento: producto?.descuento ? String(producto.descuento) : '',
     },
   })
   const { errors } = form.formState
@@ -71,6 +78,7 @@ export function FormularioProducto({
         {
           id,
           ...d,
+          descuento: Number(d.descuento),
           precio: d.tamanos.length
             ? Math.min(...d.tamanos.map((t) => t.precio))
             : campoDinero.parse(d.precio),
@@ -142,6 +150,17 @@ export function FormularioProducto({
             <input {...form.register('precio')} inputMode="numeric" className="entrada" />
           </Campo>
         )}
+        <Campo
+          etiqueta="Descuento (%)"
+          ayuda="El cliente ve el precio de antes tachado. Vacío si no tiene."
+          error={errors.descuento?.message}
+        >
+          <input {...form.register('descuento')} inputMode="numeric" className="entrada" />
+        </Campo>
+        <label className="flex min-h-11 items-center gap-3 font-bold">
+          <input type="checkbox" className="size-5 accent-cacao" {...form.register('recomendado')} />
+          Recomendado de la casa
+        </label>
         <ListaOpciones
           form={form}
           campo="tamanos"

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { nuevoId } from '../../aplicacion/id'
 import { adicionesParaLinea, armarLinea, totalLinea } from '../../dominio/comanda'
 import { dinero } from '../../dominio/formato'
+import { rebajar } from '../../dominio/menu'
 import type { Linea, Producto } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
 import { Hoja } from '../componentes/Hoja'
@@ -69,7 +70,7 @@ export function OpcionesProducto({
                 />
                 <span className="flex-1">{t.nombre}</span>
                 <span className="tabular-nums">
-                  {dinero(linea?.tamano?.id === t.id ? linea.precio : t.precio)}
+                  {dinero(linea?.tamano?.id === t.id ? linea.precio : rebajar(t.precio, producto))}
                 </span>
               </label>
             ))}
