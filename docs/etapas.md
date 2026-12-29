@@ -26,3 +26,5 @@
 - Con el menú abierto en otra pestaña, `/operacion` no dejaba entrar hasta recargar. Ahora la operación no comparte la caché guardada.
 - Si fallaba la carga del usuario, los siguientes intentos no hacían nada. Ahora se cierra la cuenta y se puede reintentar.
 - Al cerrar sesión se vuelve a la pantalla inicial y se descarta el pedido a medias.
+- Las fotos de productos abrían la galería. Ahora los productos y el comprobante tienen "Tomar foto" y "Galería".
+- Se recorrieron en el navegador los casos de uso de RF01 a RF29 en un proyecto de prueba aparte.
