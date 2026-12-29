@@ -3,10 +3,20 @@
 | Etapa | Alcance | Requerimientos | Estado |
 | --- | --- | --- | --- |
 | 0 | Entorno: Vite, Docker, emulador de Firebase y reglas cerradas | — | Terminada (2026-12-28) |
-| 1 | Base: arquitectura limpia, diseño e inicio de sesión con roles | RF06, RNF11, RNF12, RNF13 | Pendiente |
-| 2 | Administración del menú y fotos | RF14, RF15, RNF02 | Pendiente |
-| 3 | Menú del cliente y código QR | RF01 a RF05, RNF01, RNF03, RNF04 | Pendiente |
-| 4 | Comandas | RF07 a RF12, RNF06 a RNF10, RNF14 | Pendiente |
-| 5 | Usuarios, permisos y comandas cerradas | RF13, RF16 a RF18, RF26, RNF05 | Pendiente |
-| 6 | Costos, ganancias y reportes | RF19 a RF25, RNF16 | Pendiente |
-| 7 | Publicación en Netlify y Firebase | RNF15 | Pendiente |
+| 1 | Base: arquitectura limpia, diseño e inicio de sesión con roles | RF06, RNF11, RNF12, RNF13 | Terminada (2026-12-29) |
+| 2 | Administración del menú, fotos, nombre y logo | RF14, RF15, RF29, RNF02 | Terminada (2026-12-29) |
+| 3 | Menú del cliente y código QR | RF01 a RF05, RNF01, RNF03, RNF04 | Terminada (2026-12-29) |
+| 4 | Comandas | RF07 a RF12, RF27, RNF06 a RNF10, RNF14 | Terminada (2026-12-29) |
+| 5 | Usuarios, permisos y comandas cerradas | RF13, RF16 a RF18, RF26, RF28, RNF05 | Terminada (2026-12-29) |
+| 6 | Costos, ganancias y reportes | RF19 a RF25, RNF16 | Terminada (2026-12-29) |
+| 7 | Publicación en Netlify y Firebase | RNF15 | Preparada; falta conectar las cuentas |
+
+## Detalle
+
+- **1. Base:** capas de `docs/stack.md`, colores y letras del logo, inicio de sesión en `/operacion` y reglas de Firestore. El primer administrador se crea con `npm run crear-admin`.
+- **2. Administración del menú:** categorías con orden, productos con tamaños y adiciones, adiciones generales por categoría o producto, fotos comprimidas, nombre, logo y QR.
+- **3. Menú del cliente:** se actualiza en vivo, carga las fotos al bajar y queda en la caché del dispositivo.
+- **4. Comandas:** crear, editar, cobrar y anular con razón. Las pruebas encontraron que dos meseras guardando a la vez podían recibir un rechazo; ahora se reintenta con el número siguiente.
+- **5. Equipo e historial:** permisos por mesera, desactivación y cambio de contraseña inmediatos, comandas cerradas y anuladas por fecha y por páginas.
+- **6. Costos y reportes:** costos con fecha, ganancia y margen, con aviso de lo vendido sin costo.
+- **7. Publicación:** `netlify.toml`, guía en el `README.md` y script para pasar el menú a producción. Sin probar contra cuentas reales.
