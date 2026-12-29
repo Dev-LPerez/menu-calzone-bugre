@@ -84,3 +84,16 @@ Consultados el 28 de diciembre de 2026.
 | [Firestore](https://firebase.google.com/pricing?hl=EN) | 50.000 lecturas y 20.000 escrituras al día, 1 GiB guardado | Conviene paginar las comandas y comprimir las fotos |
 | [Firebase Storage](https://firebase.google.com/pricing?hl=EN) | No está en el plan gratuito | Las fotos se guardan comprimidas en Firestore, donde cada documento admite hasta 1 MiB |
 | [Netlify](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/) | 300 créditos al mes: 15 por publicación y 20 por GB transferido | Máximo 20 publicaciones al mes, menos según el tráfico. Si se agotan, se pausan todos los sitios de la cuenta |
+
+## Arquitectura limpia
+
+El código se separa en capas y las dependencias apuntan siempre hacia el dominio.
+
+| Carpeta | Contenido | Puede usar |
+| --- | --- | --- |
+| `src/dominio` | Entidades y reglas del negocio: totales, ganancias, estados de la comanda | Nada externo |
+| `src/aplicacion` | Casos de uso y las interfaces de lo que necesitan (repositorios, sesión) | `dominio` |
+| `src/infraestructura` | Implementaciones con Firebase y compresión de fotos | `aplicacion` y `dominio` |
+| `src/presentacion` | Pantallas, componentes, rutas y estado con React | `aplicacion` y `dominio` |
+
+`src/main.tsx` une las capas: crea las implementaciones y las entrega a la presentación. Las reglas de Firestore siguen siendo la barrera de seguridad (RNF11).
