@@ -19,7 +19,7 @@ import { ErrorNegocio, type Linea, type Producto } from '../../dominio/modelo'
 import { puede } from '../../dominio/usuarios'
 import { Cantidad } from '../componentes/Cantidad'
 import { Hoja } from '../componentes/Hoja'
-import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
+import { Aviso, Boton, BotonIcono, Campo, Cargando, Encabezado, Vacio } from '../componentes/ui'
 import { Rodante } from '../componentes/Rodante'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
@@ -215,10 +215,11 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
   const { comandas } = useServicios()
   const usuario = useUsuario()
   const ir = useNavigate()
-  const { cambiar, limpiar } = useBorrador()
+  const { cambiar, limpiar, nombrar } = useBorrador()
   const { ejecutar, ocupado, error } = useAccion()
-  const { lineas, numero, guardadas } = pedido
-  const sinCambios = numero !== null && mismoPedido(lineas, guardadas)
+  const { lineas, numero, guardadas, referencia, referenciaGuardada } = pedido
+  const sinCambios =
+    numero !== null && referencia === referenciaGuardada && mismoPedido(lineas, guardadas)
   const faltan = noDisponibles(lineas, guardadas, menu)
 
   if (lineas.length === 0)
@@ -282,6 +283,15 @@ function PanelPedido({ pedido, alEditar }: { pedido: Pedido; alEditar: (l: Linea
         <Rodante valor={totalComanda(lineas)} />
       </div>
       <div className="mt-4 space-y-2">
+        <Campo etiqueta="Para quién es (opcional)">
+          <input
+            className="entrada"
+            maxLength={60}
+            placeholder="Mesa 4, joven de gorra..."
+            value={referencia ?? ''}
+            onChange={(e) => nombrar(e.target.value)}
+          />
+        </Campo>
         {!error && faltan.length > 0 && <Aviso>Agotado: {faltan.join(', ')}.</Aviso>}
         <Aviso>{error}</Aviso>
         <Boton

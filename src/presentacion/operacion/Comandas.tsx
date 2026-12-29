@@ -87,6 +87,11 @@ export function Comandas() {
               )}
             </div>
             <div className="p-4">
+              {c.referencia && (
+                <p className="mb-3 text-lg leading-tight font-extrabold text-corteza">
+                  {c.referencia}
+                </p>
+              )}
               <DetalleLineas lineas={c.lineas} />
               <div className="mt-4 flex items-center justify-between gap-3">
                 <Rodante valor={c.total} className="text-xl font-extrabold" />

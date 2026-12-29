@@ -96,6 +96,7 @@ function Fila({ comanda: c }: { comanda: Comanda }) {
                   : 'Transferencia'
                 : c.razon}
             </span>
+            {c.referencia && <span className="block truncate text-sm">{c.referencia}</span>}
             <span className="block text-sm text-corteza">
               {c.estado === 'cerrada' ? 'Cobró' : 'Anuló'} {c.finPor}, {c.fin && fechaHora(c.fin)}
             </span>

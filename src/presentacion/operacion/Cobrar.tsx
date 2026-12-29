@@ -48,6 +48,9 @@ export function Cobrar({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () =
       <p className="mb-5 text-center text-4xl font-extrabold tabular-nums">
         {dinero(vista.total)}
       </p>
+      {vista.referencia && (
+        <p className="-mt-3 mb-5 text-center font-bold text-corteza">{vista.referencia}</p>
+      )}
       <fieldset className="grid grid-cols-2 gap-3">
         <legend className="mb-2 font-bold">Medio de pago</legend>
         {MEDIOS.map(({ valor, nombre, icono: Icono }) => (
