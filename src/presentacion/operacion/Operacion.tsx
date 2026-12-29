@@ -15,7 +15,7 @@ import * as m from 'motion/react-m'
 import { useEffect } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { SinConexion } from '../componentes/SinConexion'
-import { Aviso, Boton, Cargando, Encabezado } from '../componentes/ui'
+import { Aviso, Boton, Encabezado } from '../componentes/ui'
 import { ContextoDatos, useDatos, useLectura, useServicios } from '../contexto'
 import { useAccion, useObservado } from '../ganchos'
 import { Avisos } from './avisos'
@@ -24,6 +24,7 @@ import { Comandas } from './Comandas'
 import { Costos } from './Costos'
 import { EditorComanda } from './EditorComanda'
 import { Entrar } from './Entrar'
+import { Esperando } from './Esperando'
 import { Equipo } from './Equipo'
 import { Historial } from './Historial'
 import { MenuOperacion } from './MenuOperacion'
@@ -78,7 +79,7 @@ function Sesionada() {
     document.title = ['Operación', negocio.dato?.nombre].filter(Boolean).join(' - ')
   }, [negocio.dato])
 
-  if (sesion.tipo === 'cargando') return <Cargando />
+  if (sesion.tipo === 'cargando') return <Esperando />
   if (sesion.tipo === 'fuera')
     return <Entrar negocio={negocio.dato ?? null} motivo={sesion.motivo} />
   if (menu.error)
@@ -87,7 +88,7 @@ function Sesionada() {
         <Aviso>{menu.error}</Aviso>
       </div>
     )
-  if (!menu.dato) return <Cargando />
+  if (!menu.dato) return <Esperando />
 
   return (
     <ContextoDatos value={{ menu: menu.dato, negocio: negocio.dato ?? null }}>
