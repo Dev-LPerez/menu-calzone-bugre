@@ -45,3 +45,8 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 - Menú del cliente: abre cada producto, elige tamaño, adiciones, cantidad y nota, y arma "Mi pedido" (se guarda 3 horas solo en su celular).
 - La mesera lo recibe con "Escanear QR" (cámara en vivo solo con https; en local toma una foto) o con un código de 4 números; se abre como comanda nueva sin guardar, que confirma de voz con el cliente. Nada llega a cocina sin que la mesera guarde.
 - Animaciones: GSAP en el menú del cliente (se descarga aparte, después de mostrar el menú) y Motion en la operación. Respetan "reducir movimiento".
+
+## Ideas anotadas (no construir hasta que se dé la orden)
+
+- Confirmación al cliente: cuando la mesera guarda la comanda que recibió por QR o código, el celular del cliente muestra una animación de "su pedido quedó registrado".
+- Identificador de la comanda, opcional y de texto libre, para saber de quién es: "La mesa tal", "Señores de rosado", "Joven de gorra", "Mesa de 6".
