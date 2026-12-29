@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { contarProductos, resumenLinea, totalComanda, totalLinea } from '../../dominio/comanda'
 import { dinero, plural } from '../../dominio/formato'
-import { codificarLista, lineaDeEleccion, vencida } from '../../dominio/lista'
+import { codificarLista, enlaceDePedido, lineaDeEleccion, vencida } from '../../dominio/lista'
 import type { Linea, Menu } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
 import { Boton, BotonIcono } from '../componentes/ui'
@@ -192,7 +192,7 @@ function ParaLaMesera({ lineas }: { lineas: Linea[] }) {
     <div className="space-y-5 py-3">
       <div className="flex flex-col items-center gap-3 text-center">
         <QRCodeSVG
-          value={`${window.location.origin}/operacion/recibir#p=${datos}`}
+          value={enlaceDePedido(window.location.origin, datos)}
           size={232}
           marginSize={2}
           title="Código QR con su pedido"

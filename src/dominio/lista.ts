@@ -47,6 +47,17 @@ const buscar = <T extends { id: Id }>(lista: T[], ref: string) => {
 }
 const escapar = (t: string) => encodeURIComponent(t).replaceAll('.', '%2E').replaceAll('~', '%7E')
 
+const MARCA = '/operacion/recibir#p='
+
+/** La dirección que va en el QR del cliente. */
+export const enlaceDePedido = (origen: string, datos: string) => `${origen}${MARCA}${datos}`
+
+/** El pedido que trae esa dirección, venga del sitio que venga; null si es otro QR. */
+export const datosDeEnlace = (texto: string) => {
+  const inicio = texto.indexOf(MARCA)
+  return inicio < 0 ? null : texto.slice(inicio + MARCA.length)
+}
+
 export const codificarLista = (lista: Eleccion[]) =>
   lista
     .map((e) =>

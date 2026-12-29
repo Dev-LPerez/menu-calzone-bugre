@@ -10,6 +10,7 @@ import { Aviso, Boton, BotonIcono, Campo, Encabezado } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
 import { useBorrador } from './borrador'
+import { Escaner } from './Escaner'
 import { useUsuario } from './sesion'
 
 /** Convierte el pedido que armó el cliente en una comanda nueva sin guardar. */
@@ -81,8 +82,15 @@ export function Recibir() {
             </Boton>
           </>
         ) : (
+          <>
+          <Escaner
+            alLeer={(datos) => {
+              if (hayOtro) setRecibido(datos)
+              else void ejecutar(async () => exigir(abrir(datos)))
+            }}
+          />
           <form
-            className="space-y-4"
+            className="space-y-4 border-t border-linea pt-4"
             onSubmit={(e) => {
               e.preventDefault()
               void ejecutar(async () => {
@@ -109,10 +117,8 @@ export function Recibir() {
             <Boton type="submit" className="w-full" ocupado={ocupado} disabled={codigo.length < 4}>
               Recibir
             </Boton>
-            <p className="text-corteza">
-              También puede escanear el QR del cliente con la cámara de su celular.
-            </p>
           </form>
+          </>
         )}
       </div>
     </>

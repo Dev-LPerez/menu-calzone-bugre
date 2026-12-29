@@ -33,6 +33,11 @@ export interface RepoListas {
   leer(codigo: string): Promise<string | null>
 }
 
+export interface LectorQr {
+  /** El texto del QR que se ve en la imagen, o null. */
+  leer(imagen: CanvasImageSource, ancho: number, alto: number): Promise<string | null>
+}
+
 export interface EdicionMenu {
   guardarNegocio(n: Negocio): Promise<void>
   guardarCategorias(c: Categoria[]): Promise<void>
@@ -113,4 +118,5 @@ export interface ServiciosOperacion {
   costos: RepoCostos
   fotos: Fotos
   listas: RepoListas
+  lectorQr: LectorQr
 }
