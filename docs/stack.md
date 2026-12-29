@@ -79,6 +79,8 @@ Todo se levanta con `docker compose up`, sin instalar Node, Java ni Firebase en 
 - **Comandas cerradas (RNF08):** las reglas de Firestore rechazan cualquier cambio posterior al cierre.
 - **Sin conexión (RNF14):** la caché sirve para consultar el menú. La aplicación bloquea guardar y cerrar para que no queden cambios pendientes sin avisar.
 - **Reportes (RF19 a RF23 y RF25):** se calculan en la aplicación al leer las comandas cerradas del rango elegido, sin otro servicio. Cada comanda leída cuenta como una lectura: un mes con 100 comandas diarias gasta unas 3.000 de las 50.000 del día. Por eso se consultan a pedido y no en tiempo real.
+- **Dos personas a la vez (RNF09):** si dos meseras guardan al mismo tiempo, la aplicación relee el contador y repite la transacción con el número siguiente.
+- **Límite conocido:** las reglas de Firestore no pueden sumar los productos de una comanda, así que no comprueban que el total coincida. Lo calcula la aplicación. Una usuaria con conocimientos técnicos podría enviar otro total, y quedaría a su nombre.
 - **Costos privados (RNF16):** Firestore entrega documentos completos y no puede ocultar un solo campo. Por eso los costos van en su propia colección y nunca dentro de `productos` ni de `comandas`.
 - **Costo del momento (RNF10):** la mesera crea la comanda, pero no puede leer los costos, así que la comanda no los guarda. Cuando el dueño cambia un costo, se agrega un registro nuevo con su fecha y el anterior se conserva. El reporte toma el costo que regía al crear la comanda.
 

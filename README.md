@@ -1,31 +1,81 @@
-# Calzone del bugre: menú digital
+# Menú digital
 
-Requerimientos y stack en `docs/`.
+Menú público para los clientes en `/` y operación del negocio en `/operacion`.
+Requerimientos, stack y registro de etapas en `docs/`.
 
-## Desarrollo
+## Usarlo en este computador
 
 Solo se necesita Docker Desktop.
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose exec app npm run crear-admin
 ```
+
+El segundo comando pregunta usuario, nombre y contraseña del administrador; no quedan en ningún
+archivo del proyecto. Repetirlo con el mismo usuario le cambia la contraseña.
 
 | Qué | Dirección |
 | --- | --- |
-| Aplicación | http://localhost:5173 |
+| Menú del cliente | http://localhost:5173 |
+| Meseras y administrador | http://localhost:5173/operacion |
 | Panel del emulador | http://localhost:4000 |
 
-Para apagar: `Ctrl+C` o `docker compose stop`. Los datos de prueba quedan en `datos-emulador/`.
+La base empieza vacía. Orden sugerido: Negocio y QR, Categorías, Productos, Adiciones, Costos,
+Equipo.
 
-Con los contenedores encendidos:
+Para apagar: `docker compose stop`. Los datos se guardan en `datos-emulador/` en ese momento, así
+que conviene apagarlo así y no cerrar Docker de golpe.
 
-```bash
-docker compose exec app npm test
-docker compose exec app npm run build
+### Mostrarlo en un celular
+
+El computador y el celular deben estar en la misma wifi. En PowerShell:
+
+```powershell
+$env:IP_PUERTOS = '0.0.0.0'; docker compose up -d
+ipconfig   # busque la dirección IPv4, por ejemplo 192.168.1.20
 ```
 
-Si cambian las dependencias: `docker compose up --build -V`.
+Abra `http://IP-DEL-COMPUTADOR:5173`. Para que el QR sirva en el celular, abra también el panel
+del administrador con esa dirección. Si no carga, permita Docker en el firewall de Windows.
 
-Para probar desde un celular en la misma red, quite `127.0.0.1:` de los puertos en
-`docker-compose.yml` y abra `http://IP-DEL-COMPUTADOR:5173`. Mientras tanto, el emulador
-queda visible para toda la red.
+Mientras esté así, cualquiera en esa red puede leer y cambiar los datos del emulador. Úselo solo
+en una red de confianza y al terminar vuelva a `docker compose up -d` en otra terminal.
+
+## Desarrollo
+
+```bash
+docker compose exec app npm test            # cálculos, reglas y comandas contra el emulador
+docker compose exec app npm run build       # tipos y versión de producción
+docker compose up --build -V -d             # después de cambiar dependencias
+```
+
+## Publicar
+
+Hacen falta una cuenta de Firebase y una de Netlify, ambas en su plan gratuito.
+
+1. **Firebase:** cree un proyecto. Active Authentication con "Correo electrónico/contraseña" y cree
+   la base de Firestore en modo de producción.
+2. **Reglas e índices:** con los contenedores encendidos:
+
+   ```bash
+   docker compose exec firebase firebase login --no-localhost
+   docker compose exec firebase firebase deploy --only firestore --project ID-DEL-PROYECTO
+   ```
+
+3. **Llave para los scripts:** en Configuración del proyecto, Cuentas de servicio, genere una clave
+   privada y guárdela como `claves/firebase.json`. Git la ignora. Da acceso total: no la comparta y
+   bórrela al terminar.
+4. **Administrador y menú:**
+
+   ```bash
+   docker compose exec app npm run crear-admin -- --produccion
+   docker compose exec app npm run menu -- exportar
+   docker compose exec app npm run menu -- importar --produccion
+   ```
+
+   Pasa el nombre, el logo, el menú, las fotos y los costos. Los usuarios y las comandas de prueba
+   no se copian.
+5. **Netlify:** importe el repositorio de GitHub. La compilación ya está en `netlify.toml`. En las
+   variables de entorno agregue las de `.env.example`, con los valores de la app web de Firebase.
+6. **QR:** entre a `/operacion` en la dirección publicada e imprima el QR desde Negocio y QR.
