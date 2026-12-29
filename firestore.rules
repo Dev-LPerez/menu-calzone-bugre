@@ -74,6 +74,19 @@ service cloud.firestore {
       allow update: if !reciente() && listaValida();
     }
 
+    // Constancia de que un pedido ya se registró. La clave es un identificador imposible de
+    // adivinar que solo conoce el celular que armó el pedido.
+    match /recibos/{pedidoId} {
+      allow get: if true;
+      allow create, update: if puede('comandas')
+        && request.resource.data.keys().hasOnly(['comandas', 'numero', 'actualizado'])
+        && request.resource.data.comandas is list
+        && request.resource.data.comandas.size() > 0
+        && request.resource.data.comandas.size() <= 20
+        && request.resource.data.numero is int
+        && request.resource.data.actualizado == request.time;
+    }
+
     // --- Usuarios ---
     // Solo dice qué versión de cuenta usa un nombre de usuario; hace falta antes de entrar.
     match /logins/{usuario} {
@@ -124,7 +137,9 @@ service cloud.firestore {
       function pedidoValido() {
         let d = request.resource.data;
         return d.lineas is list && d.lineas.size() > 0 && d.lineas.size() <= 100
-          && d.total is int && d.total >= 0;
+          && d.total is int && d.total >= 0
+          && (!('referencia' in d) || (d.referencia is string && d.referencia.size() <= 60))
+          && (!('pedidoId' in d) || (d.pedidoId is string && d.pedidoId.size() == 20));
       }
       function firmada() {
         let d = request.resource.data;
@@ -136,7 +151,8 @@ service cloud.firestore {
 
       allow create: if puede('comandas')
         && request.resource.data.keys().hasOnly(
-          ['numero', 'estado', 'lineas', 'total', 'meseraId', 'mesera', 'creada', 'version'])
+          ['numero', 'estado', 'lineas', 'total', 'meseraId', 'mesera', 'creada', 'version',
+           'referencia', 'pedidoId'])
         && request.resource.data.estado == 'abierta'
         && request.resource.data.version == 1
         && request.resource.data.creada == request.time
@@ -150,7 +166,7 @@ service cloud.firestore {
       // Cerrada o anulada ya no cambia (RNF08).
       allow update: if resource.data.estado == 'abierta' && (
         (puede('comandas')
-          && cambiadas().hasOnly(['lineas', 'total', 'version'])
+          && cambiadas().hasOnly(['lineas', 'total', 'version', 'referencia', 'pedidoId'])
           && request.resource.data.version == resource.data.version + 1
           && pedidoValido())
         || (puede('cobrar')

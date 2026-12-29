@@ -1,3 +1,6 @@
+import { aplicarPedido, diferencias, loQueFalta } from '../src/dominio/pedido'
+import { rebajar } from '../src/dominio/menu'
+import { fechasDe, rangoAnterior } from '../src/dominio/tiempo'
 import {
   agregarEleccion,
   codificarLista,
@@ -176,6 +179,8 @@ describe('reporte', () => {
     mesera: 'Mesera',
     creada,
     version: 1,
+    referencia: '',
+    pedidoId: null,
     fin: new Date('2026-12-28T21:00:00Z'),
     finPorId: 'm1',
     finPor: 'Mesera',
@@ -248,4 +253,88 @@ describe('reporte', () => {
     const r = generarReporte([], [], menu)
     expect([r.ventas, r.ticket, margen(r)]).toEqual([0, 0, null])
   })
+})
+
+describe('descuento', () => {
+  test('rebaja y redondea a cien', () => {
+    expect(rebajar(16_000, { descuento: 10 })).toBe(14_400)
+    expect(rebajar(16_500, { descuento: 15 })).toBe(14_000)
+    expect(rebajar(16_000, {})).toBe(16_000)
+  })
+})
+
+describe('pedido repetido', () => {
+  const l = (productoId: string, cantidad: number, precio = 1000) => ({
+    id: productoId + cantidad,
+    productoId,
+    nombre: productoId,
+    categoriaId: 'c',
+    categoria: 'C',
+    tamano: null,
+    precio,
+    adiciones: [],
+    cantidad,
+    nota: '',
+  })
+  test('muestra lo que cambia', () => {
+    const cambios = diferencias([l('a', 1), l('b', 2)], [l('a', 3), l('c', 1)])
+    expect(cambios.map((c) => [c.linea.productoId, c.antes, c.despues])).toEqual([
+      ['a', 1, 3],
+      ['b', 2, 0],
+      ['c', 0, 1],
+    ])
+  })
+  test('al aplicar conserva el precio que ya tenía', () => {
+    expect(aplicarPedido([l('a', 1, 900)], [l('a', 2)])).toEqual([{ ...l('a', 1, 900), cantidad: 2 }])
+  })
+  test('lo cobrado no se vuelve a cobrar', () => {
+    expect(loQueFalta([l('a', 2)], [l('a', 3), l('b', 1)]).map((x) => x.cantidad)).toEqual([1, 1])
+    expect(loQueFalta([l('a', 2)], [l('a', 2)])).toEqual([])
+  })
+})
+
+describe('período anterior', () => {
+  const ahora = new Date('2026-12-29T15:00:00-05:00')
+  test('ayer hasta la misma hora', () => {
+    expect(rangoAnterior('dia', ahora)).toEqual({
+      desde: new Date('2026-12-28T00:00:00-05:00'),
+      hasta: new Date('2026-12-28T15:00:00-05:00'),
+    })
+  })
+  test('un mes más corto no se sale de sí mismo', () => {
+    const fin = new Date('2027-03-31T12:00:00-05:00')
+    expect(rangoAnterior('mes', fin).hasta).toEqual(new Date('2027-03-01T00:00:00-05:00'))
+  })
+  test('lista las fechas del rango', () => {
+    expect(fechasDe(rangoDe('semana', ahora))).toEqual(['2026-12-28', '2026-12-29'])
+  })
+})
+
+test('las ventas por fecha suman lo mismo que el total', () => {
+  const cerrada = (id: string, fin: string): Comanda => ({
+    id,
+    numero: 1,
+    estado: 'cerrada',
+    lineas: [],
+    total: 5_000,
+    referencia: '',
+    pedidoId: null,
+    meseraId: 'm',
+    mesera: 'M',
+    creada: new Date(fin),
+    version: 1,
+    fin: new Date(fin),
+    finPorId: 'm',
+    finPor: 'M',
+    medioPago: 'efectivo',
+    tieneComprobante: false,
+    razon: null,
+  })
+  const r = generarReporte(
+    [cerrada('a', '2026-12-28T20:00:00-05:00'), cerrada('b', '2026-12-29T09:00:00-05:00')],
+    [],
+    menu,
+  )
+  expect(r.porFecha.map((g) => g.id)).toEqual(['2026-12-28', '2026-12-29'])
+  expect(r.porFecha.reduce((s, g) => s + g.ventas, 0)).toBe(r.ventas)
 })

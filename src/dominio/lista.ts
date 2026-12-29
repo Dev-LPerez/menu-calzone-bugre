@@ -58,7 +58,11 @@ export const datosDeEnlace = (texto: string) => {
   return inicio < 0 ? null : texto.slice(inicio + MARCA.length)
 }
 
-export const codificarLista = (lista: Eleccion[]) =>
+/** Identificador de un pedido: el mismo que genera `nuevoId`. */
+const PEDIDO = /^[a-z0-9]{20}$/
+
+export const codificarLista = (lista: Eleccion[], pedidoId = '') =>
+  (pedidoId ? `${pedidoId}!` : '') +
   lista
     .map((e) =>
       [
@@ -78,7 +82,10 @@ export const codificarLista = (lista: Eleccion[]) =>
 export function descifrarLista(texto: string, menu: Menu, nuevoId: () => Id) {
   const elecciones: Eleccion[] = []
   let perdidas = 0
-  for (const parte of texto.split('~').slice(0, ELECCIONES_MAXIMAS)) {
+  const corte = texto.indexOf('!')
+  const inicio = corte >= 0 && PEDIDO.test(texto.slice(0, corte)) ? corte + 1 : 0
+  const pedidoId = inicio ? texto.slice(0, corte) : null
+  for (const parte of texto.slice(inicio).split('~').slice(0, ELECCIONES_MAXIMAS)) {
     const [ref = '', tamano = '', adiciones = '', cantidad = '', nota = ''] = parte.split('.')
     const producto = buscar(menu.productos, ref)
     const tamanoId = producto && tamano ? (buscar(producto.tamanos, tamano)?.id ?? null) : null
@@ -111,5 +118,5 @@ export function descifrarLista(texto: string, menu: Menu, nuevoId: () => Id) {
       nota: limpia,
     })
   }
-  return { elecciones, perdidas }
+  return { elecciones, perdidas, pedidoId }
 }

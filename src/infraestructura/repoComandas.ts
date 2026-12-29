@@ -16,7 +16,7 @@ import {
   type QueryDocumentSnapshot,
   type Transaction,
 } from 'firebase/firestore'
-import type { RepoComandas } from '../aplicacion/puertos'
+import type { Datos, RepoComandas } from '../aplicacion/puertos'
 import { mismoPedido } from '../dominio/comanda'
 import { ErrorNegocio, type Comanda, type Id, type Linea } from '../dominio/modelo'
 import { insistir } from './insistir'
@@ -51,6 +51,8 @@ const aComanda = (s: DocumentSnapshot): Comanda => {
     estado: d.estado,
     lineas: d.lineas,
     total: d.total,
+    referencia: d.referencia ?? '',
+    pedidoId: d.pedidoId ?? null,
     meseraId: d.meseraId,
     mesera: d.mesera,
     creada: d.creada.toDate(),
@@ -81,6 +83,26 @@ function exigirVersion(c: Comanda, version: number) {
     throw new ErrorNegocio('Otra persona cambió esta comanda. Vuelva a abrirla para ver el pedido.')
 }
 
+const recibo = (pedidoId: Id) => doc(db, 'recibos', pedidoId)
+
+/**
+ * Deja constancia para el celular del cliente. Lee antes de que la transacción escriba
+ * y devuelve la escritura, para que ambas cosas ocurran juntas.
+ */
+async function anotar(tx: Transaction, pedidoId: Id | null | undefined, comandaId: Id) {
+  if (!pedidoId) return () => {}
+  const previo = (await tx.get(recibo(pedidoId))).data()?.comandas as Id[] | undefined
+  const lista = [...(previo ?? []).filter((id) => id !== comandaId), comandaId].slice(-20)
+  return (numero: number) =>
+    void tx.set(recibo(pedidoId), { comandas: lista, numero, actualizado: serverTimestamp() })
+}
+
+/** Solo se guardan los datos que existen. */
+const extras = ({ referencia, pedidoId }: Datos) => ({
+  ...(referencia !== undefined && { referencia }),
+  ...(pedidoId && { pedidoId }),
+})
+
 const entre = (estado: string, desde: Date, hasta: Date) => [
   where('estado', '==', estado),
   where('fin', '>=', desde),
@@ -101,7 +123,17 @@ export const repoComandas: RepoComandas = {
     return s.exists() ? aComanda(s) : null
   },
 
-  crear: (id, lineas, total, autor) =>
+  async delPedido(pedidoId) {
+    const ids = (await insistir(() => getDocFromServer(recibo(pedidoId)))).data()?.comandas
+    const todas = await Promise.all(
+      ((ids as Id[] | undefined) ?? []).map((id) =>
+        insistir(() => getDocFromServer(doc(comandas, id))),
+      ),
+    )
+    return todas.filter((s) => s.exists()).map(aComanda)
+  },
+
+  crear: (id, lineas, total, autor, datos = {}) =>
     transaccion(async (tx) => {
       const ref = doc(comandas, id)
       const [previa, ultimo] = [await tx.get(ref), await tx.get(contador)]
@@ -111,11 +143,13 @@ export const repoComandas: RepoComandas = {
         if (!mismoPedido(c.lineas, lineas)) {
           exigirAbierta(c)
           exigirVersion(c, 1)
-          tx.update(ref, { lineas, total, version: 2 })
+          tx.update(ref, { lineas, total, version: 2, ...extras(datos) })
         }
         return c.numero
       }
       const numero = (ultimo.data()?.ultimo ?? 0) + 1
+      const anotarRecibo = await anotar(tx, datos.pedidoId, id)
+      anotarRecibo(numero)
       tx.set(contador, { ultimo: numero })
       tx.set(ref, {
         numero,
@@ -126,17 +160,26 @@ export const repoComandas: RepoComandas = {
         mesera: autor.nombre,
         creada: serverTimestamp(),
         version: 1,
+        ...extras(datos),
       })
       return numero
     }),
 
-  editar: (id, version, lineas: Linea[], total) =>
+  editar: (id, version, lineas: Linea[], total, datos = {}) =>
     transaccion(async (tx) => {
       const { ref, comanda } = await leer(tx, id)
       exigirAbierta(comanda)
-      if (comanda.version === version + 1 && mismoPedido(comanda.lineas, lineas)) return
+      const referencia = datos.referencia ?? comanda.referencia
+      if (
+        comanda.version === version + 1 &&
+        comanda.referencia === referencia &&
+        mismoPedido(comanda.lineas, lineas)
+      )
+        return
       exigirVersion(comanda, version)
-      tx.update(ref, { lineas, total, version: version + 1 })
+      const anotarRecibo = await anotar(tx, datos.pedidoId, id)
+      anotarRecibo(comanda.numero)
+      tx.update(ref, { lineas, total, version: version + 1, ...extras(datos) })
     }, 2),
 
   cerrar: (id, version, medioPago, comprobante, autor) =>

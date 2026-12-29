@@ -23,9 +23,24 @@ export interface LecturaMenu {
   foto(productoId: Id, version: number): Promise<string | null>
 }
 
+export interface Registro {
+  /** Número de la comanda más reciente. */
+  numero: number
+  /** Cambia con cada guardado. */
+  marca: number
+}
+
+/** Lo que acompaña a las líneas de una comanda. */
+export interface Datos {
+  referencia?: string
+  pedidoId?: Id | null
+}
+
 export interface CompartirLista {
   /** Guarda el pedido del cliente y devuelve el código para dictarlo. */
   publicar(datos: string): Promise<string>
+  /** Avisa cuando la mesera guarda la comanda de este pedido, también al volver la conexión. */
+  observarRegistro(pedidoId: Id, alCambiar: (r: Registro) => void): Cancelar
 }
 
 export interface RepoListas {
@@ -71,8 +86,10 @@ export interface RepoComandas {
   observarAbiertas(alCambiar: (c: Comanda[]) => void, alFallar: AlFallar): Cancelar
   obtener(id: Id): Promise<Comanda | null>
   /** Devuelve el número. Repetirla con el mismo id no crea otra comanda. */
-  crear(id: Id, lineas: Linea[], total: number, autor: Usuario): Promise<number>
-  editar(id: Id, version: number, lineas: Linea[], total: number): Promise<void>
+  crear(id: Id, lineas: Linea[], total: number, autor: Usuario, datos?: Datos): Promise<number>
+  editar(id: Id, version: number, lineas: Linea[], total: number, datos?: Datos): Promise<void>
+  /** Las comandas que han salido de un pedido de cliente. */
+  delPedido(pedidoId: Id): Promise<Comanda[]>
   cerrar(
     id: Id,
     version: number,

@@ -6,9 +6,10 @@ import type { Comanda, Linea } from '../../dominio/modelo'
 
 interface Borrador {
   pedido: Pedido | null
-  iniciar: () => void
+  iniciar: (pedidoId?: string | null) => void
   cargar: (c: Comanda) => void
   cambiar: (lineas: Linea[]) => void
+  nombrar: (referencia: string) => void
   limpiar: () => void
 }
 
@@ -20,10 +21,33 @@ export const useBorrador = create<Borrador>()(
   persist(
     (set) => ({
       pedido: null,
-      iniciar: () =>
-        set({ pedido: { id: nuevoId(), numero: null, version: 0, lineas: [], guardadas: [] } }),
-      cargar: ({ id, numero, version, lineas }) =>
-        set({ pedido: { id, numero, version, lineas, guardadas: lineas } }),
+      iniciar: (pedidoId = null) =>
+        set({
+          pedido: {
+            id: nuevoId(),
+            numero: null,
+            version: 0,
+            lineas: [],
+            guardadas: [],
+            referencia: '',
+            referenciaGuardada: '',
+            pedidoId,
+          },
+        }),
+      cargar: ({ id, numero, version, lineas, referencia, pedidoId }) =>
+        set({
+          pedido: {
+            id,
+            numero,
+            version,
+            lineas,
+            guardadas: lineas,
+            referencia,
+            referenciaGuardada: referencia,
+            pedidoId,
+          },
+        }),
+      nombrar: (referencia) => set((s) => ({ pedido: s.pedido && { ...s.pedido, referencia } })),
       cambiar: (lineas) => set((s) => ({ pedido: s.pedido && { ...s.pedido, lineas } })),
       limpiar: () => set({ pedido: null }),
     }),

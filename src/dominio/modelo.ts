@@ -91,6 +91,10 @@ export interface Comanda {
   estado: EstadoComanda
   lineas: Linea[]
   total: number
+  /** Para quién es: una mesa o una seña. Puede ir vacío. */
+  referencia: string
+  /** El pedido del cliente del que salió, si vino de su celular. */
+  pedidoId: Id | null
   meseraId: Id
   mesera: string
   creada: Date

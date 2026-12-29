@@ -132,3 +132,18 @@ test('el historial llega por páginas', async () => {
   expect(segunda.comandas.map((c) => c.numero)).toEqual([1])
   expect(segunda.siguiente).toBeNull()
 })
+
+test('una comanda que viene de un cliente deja constancia y se puede volver a ubicar', async () => {
+  const pedidoId = 'abcdefghij0123456789'
+  await repos.ana.crear('z', [linea()], 11_000, ana, { referencia: 'Mesa 4', pedidoId })
+  await repos.ana.editar('z', 1, [linea(2)], 22_000, { referencia: 'Mesa 5', pedidoId })
+  const [c, ...otras] = await repos.bea.delPedido(pedidoId)
+  expect(otras).toEqual([])
+  expect([c!.referencia, c!.total, c!.pedidoId]).toEqual(['Mesa 5', 22_000, pedidoId])
+})
+
+test('una referencia demasiado larga se rechaza', async () => {
+  await expect(
+    repos.ana.crear('w', [linea()], 11_000, ana, { referencia: 'x'.repeat(61) }),
+  ).rejects.toThrow()
+}, 20_000)

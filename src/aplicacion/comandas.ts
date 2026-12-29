@@ -22,6 +22,10 @@ export interface Pedido {
   version: number
   lineas: Linea[]
   guardadas: Linea[]
+  referencia: string
+  /** Para comparar y saber si cambió. */
+  referenciaGuardada: string
+  pedidoId: Id | null
 }
 
 export async function guardarPedido(
@@ -38,8 +42,9 @@ export async function guardarPedido(
   if (faltan.length)
     throw new ErrorNegocio(`Ya no hay: ${faltan.join(', ')}. Quítelo para guardar.`)
   const total = totalComanda(lineas)
-  if (numero === null) return repo.crear(id, lineas, total, autor)
-  await repo.editar(id, version, lineas, total)
+  const datos = { referencia: (pedido.referencia ?? '').trim(), pedidoId: pedido.pedidoId }
+  if (numero === null) return repo.crear(id, lineas, total, autor, datos)
+  await repo.editar(id, version, lineas, total, datos)
   return numero
 }
 

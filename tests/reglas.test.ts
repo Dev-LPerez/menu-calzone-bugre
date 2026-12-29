@@ -114,3 +114,14 @@ describe('pedido del cliente', () => {
     await assertSucceeds(setDoc(doc(como(null), 'listas/9999'), lista()))
   })
 })
+
+describe('constancia del pedido', () => {
+  const recibo = () => ({ comandas: ['x'], numero: 1, actualizado: serverTimestamp() })
+  test('la escribe quien toma comandas y el cliente solo la lee si conoce la clave', async () => {
+    await assertFails(setDoc(doc(como(null), 'recibos/abc'), recibo()))
+    await assertFails(setDoc(doc(como('sinpermisos'), 'recibos/abc'), recibo()))
+    await assertSucceeds(setDoc(doc(como('ana'), 'recibos/abc'), recibo()))
+    await assertSucceeds(getDoc(doc(como(null), 'recibos/abc')))
+    await assertFails(getDocs(collection(como(null), 'recibos')))
+  })
+})

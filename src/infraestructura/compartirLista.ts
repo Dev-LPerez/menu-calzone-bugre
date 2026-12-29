@@ -1,4 +1,4 @@
-import { doc, serverTimestamp } from 'firebase/firestore'
+import { doc, onSnapshot, serverTimestamp } from 'firebase/firestore'
 import type { CompartirLista } from '../aplicacion/puertos'
 import { db, escribir } from './firebase'
 
@@ -15,6 +15,16 @@ const conLimite = <T>(tarea: Promise<T>) =>
   ])
 
 export const compartirLista: CompartirLista = {
+  observarRegistro: (pedidoId, alCambiar) =>
+    onSnapshot(
+      doc(db, 'recibos', pedidoId),
+      (s) => {
+        const d = s.data({ serverTimestamps: 'estimate' })
+        if (d) alCambiar({ numero: d.numero, marca: d.actualizado.toMillis() })
+      },
+      (e) => console.error(e),
+    ),
+
   async publicar(datos) {
     for (let intento = 1; ; intento++) {
       const codigo = codigoAlAzar()
