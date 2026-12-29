@@ -1,10 +1,12 @@
-import { ChartNoAxesColumn, RefreshCw, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react'
+import { ChartNoAxesColumn, FileText, RefreshCw, Sheet, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { consultarReporte } from '../../aplicacion/reportes'
+import { anuladasEntre, consultarReporte } from '../../aplicacion/reportes'
+import { armarInforme } from '../../dominio/informe'
 import { dinero, plural } from '../../dominio/formato'
 import { margen, type Grupo, type Reporte } from '../../dominio/reportes'
 import {
+  fechaLarga,
   fechasDe,
   nombreFecha,
   rangoAnterior,
@@ -16,6 +18,7 @@ import { Columnas } from '../componentes/Columnas'
 import { Rodante } from '../componentes/Rodante'
 import { Aviso, Boton, BotonIcono, Cargando, Encabezado, Vacio } from '../componentes/ui'
 import { useDatos, useServicios } from '../contexto'
+import { useAccion } from '../ganchos'
 import { Pestanas } from './Pestanas'
 import { usePeriodo } from './SelectorPeriodo'
 
@@ -114,6 +117,7 @@ export function Reportes() {
       {r && (
         <div className="max-w-3xl">
           <Respuesta r={r} antes={datos.antes} periodo={opcion} />
+          {r.comandas > 0 && <Descargar r={r} antes={datos.antes} rango={rango} />}
           {r.comandas === 0 ? (
             <Vacio icono={ChartNoAxesColumn} titulo="No hay ventas en estas fechas">
               Aparecerán aquí al cobrar las comandas.
@@ -129,6 +133,68 @@ export function Reportes() {
         </div>
       )}
     </>
+  )
+}
+
+const FORMATOS = [
+  { tipo: 'pdf', extension: 'pdf', nombre: 'Descargar PDF', icono: FileText },
+  { tipo: 'excel', extension: 'xlsx', nombre: 'Descargar Excel', icono: Sheet },
+] as const
+
+function Descargar({ r, antes, rango }: { r: Reporte; antes: number | null; rango: Rango }) {
+  const { comandas, exportador } = useServicios()
+  const { negocio } = useDatos()
+  const { ejecutar, ocupado, error } = useAccion()
+
+  const descargar = (formato: (typeof FORMATOS)[number]) =>
+    ejecutar(async () => {
+      const [cerradas, anuladas] = await Promise.all([
+        comandas.cerradasEntre(rango.desde, rango.hasta),
+        anuladasEntre(comandas, rango),
+      ])
+      const fechas = fechasDe(rango)
+      const primera = fechas[0]!
+      const ultima = fechas.at(-1)!
+      const informe = armarInforme({
+        negocio: negocio?.nombre ?? '',
+        logo: negocio?.logo ?? null,
+        periodo:
+          primera === ultima
+            ? fechaLarga(primera)
+            : `Del ${fechaLarga(primera)} al ${fechaLarga(ultima)}`,
+        dias: fechas.map((id) => ({ id, nombre: nombreFecha(id, fechas.length > 7) })),
+        reporte: { ...r, porHora: r.porHora.map(enHoras) },
+        cerradas,
+        anuladas,
+        antes,
+        generado: new Date(),
+      })
+      const url = URL.createObjectURL(await exportador[formato.tipo](informe))
+      const enlace = document.createElement('a')
+      enlace.href = url
+      enlace.download = `informe-${primera}${primera === ultima ? '' : `-a-${ultima}`}.${formato.extension}`
+      enlace.click()
+      // Safari necesita que la dirección siga viva un momento.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    })
+
+  return (
+    <div className="mb-6 space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {FORMATOS.map((f) => (
+          <Boton
+            key={f.tipo}
+            variante="secundario"
+            icono={f.icono}
+            ocupado={ocupado}
+            onClick={() => descargar(f)}
+          >
+            {f.nombre}
+          </Boton>
+        ))}
+      </div>
+      <Aviso>{error}</Aviso>
+    </div>
   )
 }
 

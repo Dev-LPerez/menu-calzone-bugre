@@ -1,5 +1,6 @@
 import type { ServiciosOperacion } from './aplicacion/puertos'
 import { edicionMenu } from './infraestructura/edicionMenu'
+import { exportador } from './infraestructura/exportador'
 import { fotos } from './infraestructura/fotos'
 import { lectorQr } from './infraestructura/lectorQr'
 import { repoComandas } from './infraestructura/repoComandas'
@@ -13,6 +14,7 @@ export const serviciosOperacion: ServiciosOperacion = {
   sesion,
   edicion: edicionMenu,
   comandas: repoComandas,
+  exportador,
   usuarios: repoUsuarios,
   costos: repoCostos,
   fotos,

@@ -85,3 +85,7 @@ export const nombreFecha = (iso: string, conMes = false) =>
     .format(inicio(iso))
     .replace(/[.,]/g, '')
     .replace(' de ', ' ')
+
+const diaLargo = new Intl.DateTimeFormat('es-CO', { ...zona, dateStyle: 'long' })
+/** "29 de diciembre de 2026" */
+export const fechaLarga = (iso: string) => diaLargo.format(inicio(iso))

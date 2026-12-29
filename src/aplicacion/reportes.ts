@@ -15,3 +15,15 @@ export async function consultarReporte(
   ])
   return generarReporte(cerradas, registros, menu)
 }
+
+/** Todas las comandas anuladas del rango, página por página. */
+export async function anuladasEntre(comandas: RepoComandas, { desde, hasta }: Rango) {
+  const todas = []
+  let cursor: unknown = undefined
+  do {
+    const p = await comandas.historial('anulada', desde, hasta, cursor)
+    todas.push(...p.comandas)
+    cursor = p.siguiente
+  } while (cursor)
+  return todas
+}

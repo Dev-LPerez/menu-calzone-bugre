@@ -1,5 +1,1 @@
-export const MEDIOS = {
-  efectivo: 'Efectivo',
-  transferencia: 'Transferencia',
-  mixto: 'Combinado',
-}
+export { MEDIOS } from '../../dominio/informe'

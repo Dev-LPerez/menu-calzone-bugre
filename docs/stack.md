@@ -27,6 +27,7 @@ Administrador ────┘                              └─> Cloud Firesto
 | Animaciones del menú | CSS y GSAP (ScrollTrigger, Draggable), que se descarga aparte | Entrada, desplazamiento y detalle del producto |
 | Animaciones de la operación | Motion | Listas, hojas, confirmaciones y barras |
 | Lector de QR | jsQR, que se descarga al escanear | Recibir el pedido del cliente con la cámara |
+| Informes | jsPDF y fflate | PDF vectorial y Excel con gráficos propios; se descargan solo al pedirlos |
 | Letras | Fontsource: Lobster Two y Nunito | Tipografía parecida a la del logo, servida por la propia aplicación |
 | Tareas de administración | firebase-admin | Solo en `scripts/`: crear el administrador y pasar el menú a producción |
 | Fotos | browser-image-compression | Comprimir fotos antes de guardarlas |

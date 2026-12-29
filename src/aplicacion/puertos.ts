@@ -1,4 +1,5 @@
 import type { Cambio } from '../dominio/correccion'
+import type { Informe } from '../dominio/informe'
 import type {
   AdicionGeneral,
   Categoria,
@@ -154,7 +155,13 @@ export interface Fotos {
   preparar(archivo: File, uso: UsoFoto): Promise<string>
 }
 
+export interface Exportador {
+  pdf(informe: Informe): Promise<Blob>
+  excel(informe: Informe): Promise<Blob>
+}
+
 export interface ServiciosOperacion {
+  exportador: Exportador
   sesion: Sesion
   edicion: EdicionMenu
   comandas: RepoComandas

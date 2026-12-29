@@ -36,6 +36,7 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF38 | El administrador marca productos como recomendados; el menú los destaca. |
 | RF39 | El administrador pone un descuento por producto; el cliente ve el precio anterior tachado y el nuevo. |
 | RF41 | Al cobrar, el cliente ve "Pago recibido"; lo pagado pasa a "Ya pagado" y el total, el QR y el código llevan solo lo nuevo. El cliente puede borrar lo ya pagado. |
+| RF46 | Descarga el informe del período en PDF (cifras, gráficos y tablas) o en Excel con gráficos editables. |
 | RF40 | El reporte compara con el período anterior a la misma hora, grafica cuándo se vendió y resume lo que conviene decidir. |
 
 ### Panel de la mesera
@@ -63,8 +64,8 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF15 | Marca productos como agotados o disponibles. |
 | RF16 | Crea y desactiva usuarios de meseras. |
 | RF17 | Define qué tiene permitido hacer cada mesera: crear, editar y anular comandas; cerrarlas (cobrar); y marcar productos agotados. |
-| RF18 | Consulta las comandas cerradas con su medio de pago y su comprobante. |
 | RF45 | Corrige una comanda cobrada (medio de pago, productos y cantidades, o anularla) con una nota obligatoria. |
+| RF18 | Consulta las comandas cerradas con su medio de pago y su comprobante. |
 | RF26 | Cambia la contraseña de una mesera cuando la olvida. La mesera conserva su usuario y su historial. |
 | RF28 | Consulta las comandas anuladas: quién las anuló, fecha, hora y razón. |
 | RF29 | Configura el nombre y el logo del negocio, que se muestran en el menú. Sin logo, se muestra el nombre. |
