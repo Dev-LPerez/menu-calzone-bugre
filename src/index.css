@@ -1,1 +1,110 @@
 @import 'tailwindcss';
+
+/* Colores y letras tomados del logo. */
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --font-letrero: 'Lobster Two', 'Nunito Variable', cursive;
+
+  --color-cacao: #3a1d0b;
+  --color-cacao-hondo: #2a1306;
+  --color-corteza: #75471f;
+  --color-trigo: #d8ab62;
+  --color-trigo-claro: #f3e4c8;
+  --color-crema: #fffcf6;
+  --color-linea: #e8dbc6;
+  --color-hoja: #2e6b3f;
+  --color-hoja-claro: #e2efe0;
+  --color-tomate: #a8321f;
+  --color-tomate-claro: #fae5df;
+}
+
+@layer base {
+  html {
+    background: var(--color-crema);
+    color: var(--color-cacao);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  button,
+  summary,
+  label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-trigo);
+    outline-offset: 2px;
+  }
+  dialog {
+    color: inherit;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Tablas de madera del fondo del logo. */
+@utility madera {
+  background-color: var(--color-cacao);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-cacao-hondo) 0 1px,
+    transparent 1px 14px,
+    rgb(0 0 0 / 0.12) 14px 28px
+  );
+}
+
+/* Borde ondulado, como el repulgue de un calzone. */
+@utility repulgue {
+  --r: 11px;
+  mask:
+    radial-gradient(var(--r) at 50% calc(100% - var(--r)), #000 98%, #0000) 50% 100% /
+      calc(2 * var(--r)) 100% repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--r)) no-repeat;
+}
+
+/* Doble aro dorado del sello. */
+@utility sello {
+  border-radius: 9999px;
+  box-shadow:
+    0 0 0 2px var(--color-cacao),
+    0 0 0 4px var(--color-trigo);
+}
+
+@utility entrada {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #b99b74;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  &:focus-visible {
+    outline-offset: 0;
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-tomate);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: subir 0.18s ease-out;
+  }
+  @keyframes subir {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}
+
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+}
