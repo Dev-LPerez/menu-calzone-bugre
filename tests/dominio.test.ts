@@ -1,4 +1,10 @@
-import { codificarLista, descifrarLista, agregarEleccion } from '../src/dominio/lista'
+import {
+  agregarEleccion,
+  codificarLista,
+  datosDeEnlace,
+  descifrarLista,
+  enlaceDePedido,
+} from '../src/dominio/lista'
 import { describe, expect, test } from 'vitest'
 import { agregarLinea, armarLinea, noDisponibles, totalComanda } from '../src/dominio/comanda'
 import { claveAdicion, claveProducto, claveTamano } from '../src/dominio/costos'
@@ -77,6 +83,11 @@ describe('pedido del cliente', () => {
     expect(elecciones).toHaveLength(1)
     expect(elecciones[0]!.adiciones).toEqual([])
     expect(perdidas).toBe(3)
+  })
+  test('el QR se reconoce desde cualquier dirección y un QR ajeno no', () => {
+    const enlace = enlaceDePedido('https://menu.example', 'abc.1')
+    expect(datosDeEnlace(enlace)).toBe('abc.1')
+    expect(datosDeEnlace('https://menu.example/')).toBeNull()
   })
   test('lo repetido suma cantidad', () => {
     const lista = agregarEleccion([eleccion], { ...eleccion, id: 'b', cantidad: 1 })
