@@ -1,8 +1,9 @@
 import { Camera, Images, Trash2 } from 'lucide-react'
-import { useRef, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import type { UsoFoto } from '../../aplicacion/puertos'
 import { useServicios } from '../contexto'
 import { useAccion } from '../ganchos'
+import { Camara, hayVideo } from './Camara'
 import { Aviso, Boton } from './ui'
 
 export function SelectorFoto({
@@ -27,10 +28,19 @@ export function SelectorFoto({
   const galeria = useRef<HTMLInputElement>(null)
   const camaraRef = useRef<HTMLInputElement>(null)
 
-  const recibir = async (e: ChangeEvent<HTMLInputElement>) => {
+  // El comprobante se toma sin salir de la página. Las demás usan la cámara del celular,
+  // que da mejores fotos.
+  const [enVivo, setEnVivo] = useState(() => uso === 'comprobante' && hayVideo())
+  const [abierta, setAbierta] = useState(false)
+  const [sinCamara, setSinCamara] = useState(false)
+
+  const recibir = (e: ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0]
     e.target.value = ''
-    if (!archivo) return
+    if (archivo) void preparar(archivo)
+  }
+
+  const preparar = async (archivo: File) => {
     alOcupar?.(true)
     await ejecutar(async () => alElegir(await fotos.preparar(archivo, uso)))
     alOcupar?.(false)
@@ -56,9 +66,9 @@ export function SelectorFoto({
             variante="secundario"
             icono={Camera}
             ocupado={ocupado}
-            onClick={() => camaraRef.current?.click()}
+            onClick={() => (enVivo ? setAbierta(!abierta) : camaraRef.current?.click())}
           >
-            Tomar foto
+            {abierta ? 'Cerrar la cámara' : 'Tomar foto'}
           </Boton>
         )}
         <Boton
@@ -75,7 +85,24 @@ export function SelectorFoto({
           </Boton>
         )}
       </div>
-      <Aviso>{error}</Aviso>
+      {abierta && (
+        <Camara
+          instruccion="Encuadre el comprobante."
+          alTomar={(foto) => {
+            setAbierta(false)
+            void preparar(foto)
+          }}
+          alFallar={() => {
+            setEnVivo(false)
+            setAbierta(false)
+            setSinCamara(true)
+          }}
+        />
+      )}
+      <Aviso>
+        {error ??
+          (sinCamara ? 'No se pudo abrir la cámara aquí. Toque "Tomar foto" otra vez.' : null)}
+      </Aviso>
     </div>
   )
 }

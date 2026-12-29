@@ -51,11 +51,11 @@ Construir un MVP con un menú digital dinámico para el punto físico. El client
 | RF08 | Crea una comanda con productos, tamaños, adiciones, cantidades y notas. |
 | RF09 | Edita una comanda abierta y ve el total actualizado. |
 | RF10 | Consulta las comandas abiertas. |
-| RF44 | Consulta el historial de comandas cerradas y anuladas, sin comprobantes ni costos. |
+| RF44 | Consulta el historial de comandas cerradas y anuladas, con sus comprobantes; sin costos. |
 | RF11 | Cierra la comanda cuando el cliente paga y registra el medio de pago: efectivo, transferencia o combinado. |
 | RF42 | Al cobrar en efectivo, botones rápidos para lo que entrega el cliente calculan cuánto devolver. Es opcional. |
 | RF43 | El pago combinado registra cuánto fue en efectivo; el resto cuenta como transferencia en los reportes. |
-| RF12 | Si el pago es por transferencia o combinado, puede adjuntar una foto del comprobante tomada con el celular. Es opcional. |
+| RF12 | Si el pago es por transferencia o combinado, puede adjuntar una foto del comprobante tomada con la cámara dentro de la página. Es opcional. |
 | RF27 | Anula una comanda abierta escribiendo la razón. La comanda anulada no cuenta en las ventas. |
 
 ### Panel del administrador
