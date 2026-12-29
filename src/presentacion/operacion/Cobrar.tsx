@@ -77,7 +77,7 @@ export function Cobrar({ comanda, alCerrar }: { comanda: Comanda; alCerrar: () =
           <SelectorFoto
             uso="comprobante"
             camara
-            texto={comprobante ? 'Tomar otra foto' : 'Tomar foto'}
+            texto="Galería"
             puedeQuitar={!!comprobante}
             alElegir={setComprobante}
             alOcupar={setPreparando}

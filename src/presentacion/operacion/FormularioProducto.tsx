@@ -129,7 +129,8 @@ export function FormularioProducto({
           )}
           <SelectorFoto
             uso="producto"
-            texto="Elegir foto"
+            texto="Galería"
+            camara
             puedeQuitar={!!foto || (foto === undefined && !!producto?.fotoVersion)}
             alElegir={setFoto}
             alOcupar={setPreparando}
