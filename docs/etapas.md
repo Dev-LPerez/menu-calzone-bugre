@@ -67,3 +67,9 @@
 - Las pruebas se hicieron en un emulador aparte (puertos `VITE_PUERTO_FIRESTORE` y `VITE_PUERTO_AUTH`), sin tocar los datos del negocio.
 - Verificado: 52 pruebas; 58 de 58 casos de uso en Chrome; 57 de 58 en WebKit con medidas de iPhone (la otra es cómo WebKit devuelve el texto del nombre).
 - Sin probar: celulares reales y la confirmación tras estar sin internet en un celular real.
+
+## Registro de actividad (2026-12-29, temporal, RF51)
+
+- Se anotan visitas, pedidos de clientes, ingresos y cambios en la colección `registro`. Solo la lee la cuenta de `/dev`.
+- La cuenta se crea con `npm run crear-dev -- --produccion`. Las reglas hay que publicarlas.
+- Para quitarlo: revertir el commit `feat(dev)`, publicar las reglas y borrar `registro` y `desarrolladores`.

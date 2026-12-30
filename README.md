@@ -100,6 +100,14 @@ Después de publicar, pruebe en dos celulares: en uno arme un pedido y en el otr
 **Recibir pedido > Escanear QR**. Con `https` la cámara se ve dentro de la aplicación; el
 navegador pide permiso la primera vez.
 
+### Página del desarrollador (temporal)
+
+Con las reglas publicadas, cree su contraseña y entre por `/dev`:
+
+```
+docker compose exec app npm run crear-dev -- --produccion
+```
+
 ### App Check
 
 Impide que un programa ajeno use la base para crear pedidos basura. Actívelo cuando la página ya

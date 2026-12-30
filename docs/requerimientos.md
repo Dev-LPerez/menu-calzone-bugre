@@ -102,6 +102,12 @@ Se calculan sobre las comandas cerradas.
 - Ganancia = precio de venta menos costo. Incluye el tamaño y las adiciones vendidas.
 - Si un producto vendido no tiene costo registrado, el reporte lo avisa, para no mostrar una ganancia inflada.
 
+### Registro de actividad (temporal)
+
+| Id | Requerimiento |
+| --- | --- |
+| RF51 | El desarrollador consulta en `/dev`, con su contraseña, las visitas, ingresos y cambios, agrupados por equipo. El administrador no puede verlos. |
+
 ## Requerimientos no funcionales
 
 ### Rendimiento
