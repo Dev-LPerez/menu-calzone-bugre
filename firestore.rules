@@ -90,6 +90,31 @@ service cloud.firestore {
         && request.resource.data.actualizado == request.time;
     }
 
+    // --- Registro de actividad, temporal ---
+    // Lo escribe la aplicación y solo lo lee el desarrollador: ni el administrador.
+    function desarrollador() {
+      return request.auth != null && exists(ruta('desarrolladores', request.auth.uid));
+    }
+    match /registro/{id} {
+      function anotacionValida() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['tipo', 'detalle', 'usuario', 'rol', 'equipo', 'aparato', 'fecha'])
+          && d.tipo in ['visita', 'pedido', 'ingreso', 'comanda', 'menu', 'costo', 'usuario', 'negocio']
+          && d.detalle is string && d.detalle.size() <= 200
+          && d.usuario is string && d.usuario.size() <= 80
+          && d.rol in ['', 'admin', 'mesera']
+          && d.equipo is string && d.equipo.size() <= 12
+          && d.aparato is string && d.aparato.size() <= 40
+          && d.fecha == request.time;
+      }
+      // Sin iniciar sesión solo se anota lo que hace un cliente.
+      allow create: if anotacionValida()
+        && ((request.resource.data.tipo in ['visita', 'pedido']
+              && request.resource.data.usuario == '' && request.resource.data.rol == '')
+          || activo());
+      allow read, delete: if desarrollador();
+    }
+
     // --- Usuarios ---
     // Solo dice qué versión de cuenta usa un nombre de usuario; hace falta antes de entrar.
     match /logins/{usuario} {

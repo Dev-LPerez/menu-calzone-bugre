@@ -10,6 +10,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "crear-admin": "node scripts/crear-admin.mjs",
+    "crear-dev": "node scripts/crear-dev.mjs",
     "menu": "node scripts/menu.mjs"
   },
   "dependencies": {
