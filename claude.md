@@ -51,3 +51,8 @@ MVP simple, sigue docs/, avanza por etapas, sin claves en el código, pregunta a
 
 - El descuento se muestra como "descuento"; su uso queda a criterio del administrador (decidido).
 - Las constancias de pedido (`recibos`) no se borran solas. Caben años en el plan gratuito; no usar TTL porque exige facturación.
+
+## Registro de actividad (temporal)
+
+- `/dev` muestra quién ha usado la aplicación. Es solo para el desarrollador: no se enlaza ni lo ve el administrador.
+- Cuando se cierre el trato, preguntar si se elimina o se hace público. Cómo quitarlo: `docs/etapas.md`.
