@@ -21,6 +21,9 @@ export const precioLista = (p: Producto) =>
 
 export const precioDesde = (p: Producto) => rebajar(precioLista(p), p)
 
+/** Si el precio no cambia entre opciones, son sabores y no tamaños. */
+export const sonTamanos = (p: Producto) => new Set(p.tamanos.map((t) => t.precio)).size > 1
+
 /** Lo que costaría un producto con el tamaño y las adiciones elegidas. */
 export const precioElegido = (
   p: Producto,

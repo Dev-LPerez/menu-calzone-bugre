@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { nuevoId } from '../../aplicacion/id'
 import { adicionesParaLinea, armarLinea, totalLinea } from '../../dominio/comanda'
 import { dinero } from '../../dominio/formato'
-import { rebajar } from '../../dominio/menu'
+import { rebajar, sonTamanos } from '../../dominio/menu'
 import type { Linea, Producto } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
 import { Hoja } from '../componentes/Hoja'
@@ -50,7 +50,7 @@ export function OpcionesProducto({
           >
             {armada
               ? `${linea ? 'Actualizar' : 'Agregar'} ${dinero(totalLinea(armada))}`
-              : 'Elija un tamaño'}
+              : `Elija ${sonTamanos(producto) ? 'un tamaño' : 'una opción'}`}
           </Boton>
         </div>
       }
@@ -58,7 +58,7 @@ export function OpcionesProducto({
       <div className="space-y-6">
         {producto.tamanos.length > 0 && (
           <fieldset>
-            <legend className="font-extrabold">Tamaño</legend>
+            <legend className="font-extrabold">{sonTamanos(producto) ? 'Tamaño' : 'Opción'}</legend>
             {producto.tamanos.map((t) => (
               <label key={t.id} className={opcion}>
                 <input

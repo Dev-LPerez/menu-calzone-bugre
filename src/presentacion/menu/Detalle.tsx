@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { dinero } from '../../dominio/formato'
 import { NOTA_MAXIMA, type Eleccion } from '../../dominio/lista'
-import { adicionesDe, precioElegido, rebajar } from '../../dominio/menu'
+import { adicionesDe, precioElegido, rebajar, sonTamanos } from '../../dominio/menu'
 import type { Menu, Producto } from '../../dominio/modelo'
 import { Cantidad } from '../componentes/Cantidad'
 import { Foto } from '../componentes/Foto'
@@ -144,7 +144,9 @@ export function Detalle({
           )}
           {p.tamanos.length > 0 && (
             <fieldset data-parte className="space-y-2">
-              <legend className="mb-2 text-lg font-extrabold">Tamaño</legend>
+              <legend className="mb-2 text-lg font-extrabold">
+                {sonTamanos(p) ? 'Tamaño' : 'Opción'}
+              </legend>
               {p.tamanos.map((t) => (
                 <label key={t.id} className={OPCION}>
                   <input
